@@ -312,6 +312,144 @@
       }
       .reset-yes { background: var(--danger, #ff7070); color: #0a0a0a; }
       .reset-no { background: var(--surface-2, #262626); color: var(--text, #f5f5f5); }
+      /* ---------- 계정 / 로그인 / 동기화 / 랭킹 ---------- */
+      .acct-card {
+        margin-top: 1rem; background: var(--surface, #1a1a1a);
+        border-radius: 1.5rem; padding: 1.25rem; text-align: left;
+        color: var(--text, #f5f5f5);
+      }
+      .acct-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+      .acct-title { font-size: 1.125rem; font-weight: 800; margin: 0; }
+      .acct-status { font-size: .8125rem; font-weight: 700; color: var(--dim, #a8a8a8); text-align: right; }
+      .acct-status-ok { color: var(--accent, #00e676); }
+      .acct-status-err { color: var(--danger, #ff7070); }
+      .acct-sub {
+        color: var(--dim, #a8a8a8); font-size: .875rem; font-weight: 600;
+        line-height: 1.55; margin: .5rem 0 0;
+      }
+      .acct-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+      .acct-btn {
+        flex: 1 1 8rem; border: 0; border-radius: 999px; font: inherit;
+        font-weight: 800; padding: .875rem 1rem; cursor: pointer;
+        background: var(--surface-2, #262626); color: var(--text, #f5f5f5);
+      }
+      .acct-btn-primary { background: var(--accent, #00e676); color: #0a0a0a; }
+      .acct-btn:disabled { opacity: .45; cursor: default; }
+      .acct-btn:not(:disabled):active { transform: scale(.98); }
+      .acct-email { font-weight: 700; word-break: break-all; margin: .5rem 0 0; }
+      .acct-nick-row { display: flex; gap: .5rem; margin-top: 1rem; }
+      .acct-nick-row label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .acct-input {
+        flex: 1; min-width: 0; background: var(--surface-2, #262626);
+        border: 2px solid transparent; border-radius: 999px; color: var(--text, #f5f5f5);
+        font: inherit; font-size: 16px; font-weight: 700; padding: .75rem 1.125rem; outline: none;
+      }
+      .acct-input:focus { border-color: var(--accent, #00e676); }
+      .acct-input::placeholder { color: #5c5c5c; font-weight: 600; }
+      .acct-nick-save {
+        flex: none; border: 0; border-radius: 999px; font: inherit; font-weight: 800;
+        padding: .75rem 1.25rem; cursor: pointer;
+        background: var(--surface-2, #262626); color: var(--text, #f5f5f5);
+      }
+      .acct-nick-save:disabled { opacity: .45; cursor: default; }
+
+      .auth-overlay {
+        position: fixed; inset: 0; z-index: 90; overflow-y: auto;
+        background: rgba(0,0,0,.72); color: #f5f5f5;
+        font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      @media (min-width: 640px) { .auth-overlay { align-items: center; } }
+      .auth-card {
+        width: 100%; max-width: 26rem; background: #141414;
+        border-radius: 1.75rem 1.75rem 0 0; padding: 1.5rem 1.5rem calc(1.5rem + var(--safe-bottom));
+      }
+      @media (min-width: 640px) { .auth-card { border-radius: 1.75rem; margin: 1.5rem; } }
+      .auth-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .auth-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; margin: 0; }
+      .auth-close {
+        flex: none; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 999px;
+        background: #262626; color: #f5f5f5; font-size: 1rem; cursor: pointer;
+      }
+      .auth-sub { color: #a8a8a8; font-size: .9375rem; font-weight: 600; line-height: 1.55; margin: .5rem 0 0; }
+      .auth-tabs {
+        display: grid; grid-template-columns: 1fr 1fr; gap: .375rem;
+        background: #1a1a1a; border-radius: 999px; padding: .375rem; margin-top: 1.25rem;
+      }
+      .auth-tab {
+        border: 0; border-radius: 999px; background: none; color: #a8a8a8;
+        font: inherit; font-weight: 800; padding: .75rem 0; cursor: pointer;
+      }
+      .auth-tab-on { background: #f5f5f5; color: #0a0a0a; }
+      .auth-form { display: grid; gap: .875rem; margin-top: 1.25rem; }
+      .auth-field-label { display: block; font-weight: 700; margin-bottom: .375rem; }
+      .auth-input {
+        width: 100%; box-sizing: border-box; background: #1a1a1a;
+        border: 2px solid #2e2e2e; border-radius: 1.25rem; color: #f5f5f5;
+        font: inherit; font-size: 16px; font-weight: 700; padding: .875rem 1.125rem; outline: none;
+      }
+      .auth-input:focus { border-color: #00e676; }
+      .auth-input::placeholder { color: #5c5c5c; font-weight: 600; }
+      .auth-error { color: #ff7070; font-weight: 700; line-height: 1.5; margin: 0; }
+      .auth-error:empty { display: none; }
+      .auth-notice { color: #00e676; font-weight: 700; line-height: 1.5; margin: 0; }
+      .auth-notice:empty { display: none; }
+      .auth-submit {
+        border: 0; border-radius: 999px; background: #00e676; color: #0a0a0a;
+        font: inherit; font-size: 1.0625rem; font-weight: 900; padding: 1rem 1.5rem; cursor: pointer;
+      }
+      .auth-submit:disabled { background: #262626; color: #a8a8a8; cursor: default; }
+      .auth-submit:not(:disabled):active { transform: scale(.98); }
+      .auth-choice {
+        display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+        background: #1a1a1a; border: 2px solid #2e2e2e; border-radius: 1.5rem;
+        padding: 1.125rem 1.25rem; margin-top: .875rem;
+      }
+      .auth-choice:active { transform: scale(.99); }
+      .auth-choice-name { display: block; font-size: 1.0625rem; font-weight: 800; }
+      .auth-choice-sub { display: block; color: #a8a8a8; font-size: .875rem; font-weight: 600; line-height: 1.55; margin-top: .375rem; }
+      .auth-later {
+        display: block; width: 100%; margin-top: 1rem; border: 0; background: none;
+        color: #a8a8a8; font: inherit; font-weight: 700; text-decoration: underline;
+        text-underline-offset: .25rem; cursor: pointer; padding: .5rem;
+      }
+
+      .rank-card {
+        margin-top: 1rem; background: var(--surface, #1a1a1a);
+        border-radius: 1.5rem; padding: 1.25rem; color: var(--text, #f5f5f5);
+      }
+      .rank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+      .rank-title { font-size: 1.125rem; font-weight: 800; margin: 0; }
+      .rank-refresh {
+        flex: none; border: 0; background: none; color: var(--dim, #a8a8a8); font: inherit;
+        font-size: .875rem; font-weight: 700; text-decoration: underline;
+        text-underline-offset: .25rem; cursor: pointer; padding: .25rem;
+      }
+      .rank-sub { color: var(--dim, #a8a8a8); font-size: .875rem; font-weight: 600; line-height: 1.5; margin: .375rem 0 0; }
+      .rank-list { list-style: none; margin: .75rem 0 0; padding: 0; }
+      .rank-row {
+        display: flex; align-items: center; gap: .75rem;
+        padding: .75rem .625rem; border-top: 1px solid #232323; border-radius: .75rem;
+      }
+      .rank-row:first-child { border-top: 0; }
+      .rank-row-me { background: #0d1f16; box-shadow: inset 0 0 0 1.5px var(--accent, #00e676); border-top-color: transparent; }
+      .rank-num {
+        flex: none; width: 2rem; text-align: center;
+        font-family: Archivo, sans-serif; font-size: 1.0625rem; font-weight: 800; color: var(--dim, #a8a8a8);
+      }
+      .rank-row:nth-child(1) .rank-num { color: #e6b800; }
+      .rank-who { flex: 1; min-width: 0; }
+      .rank-name { display: block; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rank-me-badge {
+        display: inline-block; vertical-align: .125rem; margin-left: .375rem;
+        background: var(--accent, #00e676); color: #0a0a0a; border-radius: 999px;
+        font-size: .6875rem; font-weight: 900; padding: .125rem .5rem;
+      }
+      .rank-tier { display: block; font-size: .8125rem; font-weight: 700; color: var(--dim, #a8a8a8); margin-top: .125rem; }
+      .rank-mmr { flex: none; text-align: right; font-family: Archivo, sans-serif; font-weight: 800; font-size: 1.125rem; }
+      .rank-mmr small { display: block; font-size: .6875rem; letter-spacing: .08em; color: var(--dim, #a8a8a8); }
+      .rank-empty { color: var(--dim, #a8a8a8); font-weight: 600; line-height: 1.55; margin: .75rem 0 0; }
     </style>
   <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon.svg"></head>
   <body>
@@ -324,7 +462,8 @@
          The app bundle below is the existing 운동 루틴 client, unchanged.
          It talks to a server "actions" endpoint; here that endpoint is
          answered on-device instead, so every record lives in this
-         browser's storage on this phone — no server involved.
+         browser's storage on this phone. Logging in (script at the end
+         of the page) additionally syncs that record to Supabase.
          ------------------------------------------------------------------ */
       (function () {
         var KEY = "undong-rutin-pwa-v1";
@@ -402,6 +541,10 @@
         }
         function save(s) {
           try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+          /* 로그인 상태면 서버 동기화가 이 변경을 이어받는다. */
+          if (window.__syncStateSaved) {
+            try { window.__syncStateSaved(s); } catch (e) {}
+          }
         }
         var state = load();
         save(state);
@@ -568,6 +711,18 @@
         window.__routineStore = {
           needsOnboarding: function () { return !state.onboarded; },
           snapshot: function () { return JSON.parse(JSON.stringify(state)); },
+          /* 서버에서 불러온 기록으로 이 기기 기록을 통째로 바꾼다.
+             빠진 항목은 기본값으로 채우고, 모르는 항목도 그대로 둔다. */
+          replaceState: function (remote) {
+            if (!remote || typeof remote !== "object" || Array.isArray(remote)) return false;
+            var base = freshState();
+            var next = {};
+            for (var k in base) next[k] = remote[k] === undefined ? base[k] : remote[k];
+            for (var r in remote) next[r] = remote[r];
+            state = next;
+            save(state);
+            return true;
+          },
           saveOnboarding: function (d) {
             if (d.weightKg) {
               var kg = Math.round(d.weightKg * 10) / 10;
@@ -1446,6 +1601,873 @@ Error generating stack: `+n.message+`
     loadBundle();
   }
 })();
+    </script>
+    <!-- 로그인/서버 저장/랭킹: Supabase. 로그인하지 않으면 기존처럼
+         이 기기에만 기록이 남고, 로그인하면 workout_state에 기록 전체가,
+         profiles에 닉네임·MMR·티어가 저장돼 다른 기기에서 이어진다. -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+    <script>
+    (function () {
+      "use strict";
+      var SUPABASE_URL = "https://bplxpdwdcuwqhnlaveda.supabase.co";
+      /* publishable key는 브라우저에 넣어도 되는 공개 키다.
+         실제 접근 제어는 테이블 RLS가 한다. */
+      var SUPABASE_KEY = "sb_publishable_cKjPtiq5cHOy5giZ6XvybQ_akH_TnF4";
+      var META_KEY = "undong-rutin-sync-v1";
+      var store = window.__routineStore;
+      if (!store) return;
+
+      var client = null;
+      if (window.supabase && window.supabase.createClient) {
+        try { client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+        catch (e) { client = null; }
+      }
+
+      var user = null;            /* 로그인한 사용자 (없으면 null) */
+      var profile = null;         /* 내 profiles 행 */
+      var sessionChecked = false; /* 첫 세션 확인이 끝났는지 */
+      var status = client ? "계정 확인 중…" : "로그인 기능을 불러오지 못했어요";
+      var statusKind = "";        /* "" | "ok" | "err" */
+      var conflict = null;        /* { remote, remoteUpdatedAt } 이 기기 vs 서버 */
+      var conflictDismissedFor = null;
+      var reconciling = null;
+      var pushTimer = null;
+      var pushing = false;
+      var pushQueued = false;
+      var pendingNickname = "";   /* 회원가입 폼에서 적은 닉네임 */
+
+      /* ---------------- 작은 도구 ---------------- */
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      /* jsonb는 키 순서를 보장하지 않으므로 정렬해서 비교한다. */
+      function canonical(v) {
+        if (v === null || typeof v !== "object") return JSON.stringify(v);
+        if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+        return "{" + Object.keys(v).sort().map(function (k) {
+          return JSON.stringify(k) + ":" + canonical(v[k]);
+        }).join(",") + "}";
+      }
+      function hashState(s) {
+        var str = canonical(s), h = 5381;
+        for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+        return h.toString(36) + "-" + str.length;
+      }
+      function loadMeta() {
+        try { return JSON.parse(localStorage.getItem(META_KEY) || "null") || {}; }
+        catch (e) { return {}; }
+      }
+      function saveMeta(m) {
+        try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch (e) {}
+      }
+      /* 마지막으로 서버와 맞춰 둔 상태의 해시. 지금 기록이 이것과 같으면
+         이 기기에서는 바뀐 게 없고, 서버 기록이 이것과 같으면 서버 쪽이
+         바뀐 게 없다는 뜻이라 어느 쪽을 쓸지 안전하게 정할 수 있다. */
+      function baseHash() {
+        var m = loadMeta();
+        return user && m.userId === user.id ? m.baseHash || null : null;
+      }
+      function setBase(hash, updatedAt) {
+        if (!user) return;
+        saveMeta({ userId: user.id, baseHash: hash, baseUpdatedAt: updatedAt || null });
+      }
+      function isEmptyState(s) {
+        if (!s || s.onboarded) return false;
+        return !(s.checks && s.checks.length) && !(s.stretchChecks && s.stretchChecks.length) &&
+          !(s.weights && s.weights.length) && !(s.dayDone && s.dayDone.length) &&
+          !(s.cardioSessions && s.cardioSessions.length);
+      }
+      function summarize(s) {
+        var parts = [];
+        if (s && s.startDate) parts.push(s.startDate + " 시작");
+        var checks = (s && s.checks && s.checks.length) || 0;
+        var days = (s && s.dayDone && s.dayDone.length) || 0;
+        parts.push("운동 체크 " + checks + "개 · 완료 표시 " + days + "개");
+        var weights = (s && s.weights) || [];
+        if (weights.length) {
+          parts.push("체중 기록 " + weights.length + "개 · 최근 " +
+            weights[weights.length - 1].kg + "kg");
+        } else parts.push("체중 기록 없음");
+        return parts.join(" · ");
+      }
+      function todayStr() {
+        var d = new Date();
+        function p(n) { return String(n).padStart(2, "0"); }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+      }
+      function addDays(dateStr, days) {
+        var d = new Date(dateStr + "T00:00:00");
+        d.setDate(d.getDate() + days);
+        function p(n) { return String(n).padStart(2, "0"); }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+      }
+
+      /* ---------------- MMR / 티어 (앱 본체와 같은 규칙) ---------------- */
+      var TIERS = [
+        { ko: "브론즈", start: 0, divisionSize: 100 },
+        { ko: "실버", start: 400, divisionSize: 100 },
+        { ko: "골드", start: 800, divisionSize: 150 },
+        { ko: "플래티넘", start: 1400, divisionSize: 150 },
+        { ko: "에메랄드", start: 2000, divisionSize: 200 },
+        { ko: "다이아몬드", start: 2800, divisionSize: 200 },
+        { ko: "마스터", start: 3600, divisionSize: 0 }
+      ];
+      var DIVISIONS = ["IV", "III", "II", "I"];
+      function streakBonus(n) {
+        if (n === 3) return 5;
+        if (n === 7) return 15;
+        if (n === 14) return 30;
+        if (n === 21) return 40;
+        if (n >= 30 && n % 30 === 0) return 60;
+        return 0;
+      }
+      function computeScore(s) {
+        var routine = s.routine || {};
+        var exerciseCount = routine.exercises && routine.exercises.length
+          ? routine.exercises.length : 5;
+        var sets = routine.sets || 3;
+        var fullSets = exerciseCount * sets;
+        var stretchTotal = 6;
+        var prePostFrom = "2026-12-27";
+        var scheduleFor = window.__UR && window.__UR.scheduleFor;
+        function kindFor(date) {
+          if (scheduleFor) return scheduleFor(date);
+          var fallback = ["strength", "cardio", "strength", "rest", "cardio", "strength", "cardio"];
+          var schedule = routine.schedule || fallback;
+          return schedule[new Date(date + "T00:00:00").getDay()] || "rest";
+        }
+        var checkCount = {}, dayDone = {}, stretchCount = {}, cardioByDate = {};
+        (s.checks || []).forEach(function (c) {
+          checkCount[c.date] = (checkCount[c.date] || 0) + 1;
+        });
+        (s.dayDone || []).forEach(function (d) { dayDone[d.date + "|" + d.kind] = true; });
+        (s.stretchChecks || []).forEach(function (c) {
+          var k = c.date + "|" + (c.phase || "post");
+          stretchCount[k] = (stretchCount[k] || 0) + 1;
+        });
+        (s.cardioSessions || []).forEach(function (c) {
+          (cardioByDate[c.date] = cardioByDate[c.date] || []).push(c);
+        });
+
+        var today = todayStr();
+        var total = 0, streak = 0;
+        for (var date = s.startDate || today; date <= today; date = addDays(date, 1)) {
+          var kind = kindFor(date);
+          var doneSets = checkCount[date] || 0;
+          var sessions = cardioByDate[date] || [];
+          var workoutDone = kind === "strength"
+            ? doneSets >= fullSets : !!dayDone[date + "|" + kind];
+          var mandatory = date >= prePostFrom && kind !== "rest";
+          var pre = stretchCount[date + "|pre"] || 0;
+          var post = stretchCount[date + "|post"] || 0;
+          var stretchDone = mandatory
+            ? pre >= stretchTotal && post >= stretchTotal : post >= stretchTotal;
+          var daily = (dayDone[date + "|vitamin"] ? 1 : 0) +
+            (dayDone[date + "|creatine"] ? 1 : 0);
+          var fullDone = workoutDone && (date < prePostFrom || stretchDone);
+
+          var workout = 0, extra = 0;
+          if (kind === "strength") {
+            workout = Math.round(Math.min(doneSets, fullSets) / fullSets * 9) +
+              (doneSets >= fullSets ? 3 : 0);
+          } else if (kind === "cardio") {
+            var seconds = sessions.reduce(function (a, c) { return a + (c.durationSeconds || 0); }, 0);
+            workout = workoutDone ? 12 : Math.round(Math.min(1, seconds / 1800) * 9);
+            if (sessions.some(function (c) { return c.mode === "interval"; })) extra += 3;
+            var extraSeconds = sessions.reduce(function (a, c) { return a + (c.extraSeconds || 0); }, 0);
+            extra += Math.min(3, Math.floor(extraSeconds / 600));
+            workout += extra;
+          } else {
+            workout = workoutDone ? 5 : 0;
+          }
+          var stretch = mandatory
+            ? Math.round(Math.min(pre, stretchTotal) / stretchTotal * 3) +
+              Math.round(Math.min(post, stretchTotal) / stretchTotal * 3)
+            : Math.round(Math.min(post, stretchTotal) / stretchTotal * 3);
+          var bonus = workoutDone && daily === 2 && (date < prePostFrom || stretchDone) ? 4 : 0;
+          if (kind !== "rest") {
+            if (fullDone) { streak += 1; bonus += streakBonus(streak); }
+            else if (date < today) streak = 0;
+          }
+          var penalty = date < today && kind !== "rest" && !workoutDone
+            ? (doneSets > 0 || sessions.length > 0 ? -6 : -12) : 0;
+          total += workout + stretch + daily + bonus + penalty;
+        }
+        var weights = s.weights || [];
+        if (weights.length > 1) {
+          var first = weights[0].kg;
+          var lowest = Math.min.apply(null, weights.map(function (w) { return w.kg; }));
+          var room = Math.max(0, first - (s.goalKg || 65));
+          var loss = Math.min(room, Math.max(0, first - lowest));
+          total += Math.floor(loss * 10 + 0.000000001) * 2 + Math.floor(loss / 5) * 50;
+        }
+        var mmr = Math.max(0, total);
+        var tier = TIERS[TIERS.length - 1];
+        for (var i = 0; i < TIERS.length - 1; i++) {
+          if (mmr < TIERS[i + 1].start) { tier = TIERS[i]; break; }
+        }
+        var label = tier.ko;
+        if (tier.divisionSize > 0) {
+          var division = Math.min(3, Math.floor((mmr - tier.start) / tier.divisionSize));
+          label += " " + DIVISIONS[division];
+        }
+        return { mmr: mmr, tier: label };
+      }
+
+      /* ---------------- 화면: 계정 카드 ---------------- */
+      function setStatus(text, kind) {
+        status = text;
+        statusKind = kind || "";
+        var el = document.getElementById("acct-status");
+        if (el) {
+          el.textContent = text;
+          el.className = "acct-status" + (kind ? " acct-status-" + kind : "");
+        }
+        var syncBtn = document.getElementById("acct-sync");
+        if (syncBtn) syncBtn.disabled = !user || pushing || !!reconciling;
+      }
+      function nickname() {
+        if (profile && profile.nickname) return profile.nickname;
+        if (pendingNickname) return pendingNickname;
+        if (user && user.user_metadata && user.user_metadata.nickname) {
+          return user.user_metadata.nickname;
+        }
+        if (user && user.email) return user.email.split("@")[0];
+        return "";
+      }
+      function renderAccountCard() {
+        var card = document.getElementById("account-card");
+        if (!card) return;
+        var html = '<div class="acct-head"><h2 class="acct-title">계정</h2>' +
+          '<span id="acct-status" class="acct-status' +
+          (statusKind ? " acct-status-" + statusKind : "") +
+          '" aria-live="polite">' + esc(status) + "</span></div>";
+        if (!client) {
+          html += '<p class="acct-sub">네트워크 문제로 로그인 기능을 불러오지 못했어요. ' +
+            "기록은 이 기기에 그대로 남아 있어요.</p>" +
+            '<div class="acct-actions"><button type="button" class="acct-btn" ' +
+            'id="acct-reload">다시 불러오기</button></div>';
+        } else if (!sessionChecked) {
+          html += '<p class="acct-sub">로그인 상태를 확인하고 있어요…</p>';
+        } else if (!user) {
+          html += '<p class="acct-sub">로그인하면 기록이 서버에 저장돼서 다른 기기에서도 ' +
+            "이어서 볼 수 있고, 티어 탭 랭킹에도 내 점수가 올라가요. " +
+            "로그인하지 않아도 지금처럼 이 기기에만 저장하면서 쓸 수 있어요.</p>" +
+            '<div class="acct-actions">' +
+            '<button type="button" class="acct-btn acct-btn-primary" id="acct-login">로그인</button>' +
+            '<button type="button" class="acct-btn" id="acct-signup">회원가입</button></div>';
+        } else {
+          html += '<p class="acct-email">' + esc(user.email || "") + "</p>" +
+            '<div class="acct-nick-row"><label for="acct-nickname">랭킹에 보일 닉네임</label>' +
+            '<input class="acct-input" id="acct-nickname" type="text" maxlength="20" ' +
+            'placeholder="랭킹 닉네임" value="' + esc(nickname()) + '" autocomplete="nickname" />' +
+            '<button type="button" class="acct-nick-save" id="acct-nick-save">저장</button></div>' +
+            '<p class="acct-sub">닉네임·MMR·티어만 랭킹에 공개돼요. 운동 기록은 나만 볼 수 있어요.</p>' +
+            '<div class="acct-actions">' +
+            (conflict
+              ? '<button type="button" class="acct-btn acct-btn-primary" id="acct-conflict">' +
+                "어느 기록을 쓸지 고르기</button>"
+              : '<button type="button" class="acct-btn" id="acct-sync">지금 동기화</button>') +
+            '<button type="button" class="acct-btn" id="acct-logout">로그아웃</button></div>';
+        }
+        card.innerHTML = html;
+
+        function on(id, fn) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("click", fn);
+        }
+        on("acct-reload", function () { window.location.reload(); });
+        on("acct-login", function () { openAuth("login"); });
+        on("acct-signup", function () { openAuth("signup"); });
+        on("acct-logout", logout);
+        on("acct-conflict", function () { if (conflict) openConflict(); });
+        on("acct-sync", function () { reconcile(); });
+        on("acct-nick-save", saveNickname);
+        var nickInput = document.getElementById("acct-nickname");
+        if (nickInput) nickInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); saveNickname(); }
+        });
+      }
+
+      /* ---------------- 화면: 로그인/회원가입 ---------------- */
+      var authRoot = null;
+      var authMode = "login";
+      var authBusy = false;
+      function openAuth(mode) {
+        if (!client) return;
+        authMode = mode || "login";
+        if (!authRoot) {
+          authRoot = document.createElement("div");
+          authRoot.className = "auth-overlay";
+          authRoot.id = "auth-overlay";
+          document.body.appendChild(authRoot);
+        }
+        authRoot.hidden = false;
+        document.body.style.overflow = "hidden";
+        renderAuth("", "");
+        var first = authRoot.querySelector(
+          authMode === "signup" ? "#auth-nickname" : "#auth-email");
+        if (first) first.focus({ preventScroll: true });
+      }
+      function closeAuth() {
+        if (authRoot) authRoot.hidden = true;
+        if (!document.querySelector(".ob-overlay:not([hidden])")) {
+          document.body.style.overflow = "";
+        }
+      }
+      function renderAuth(error, notice) {
+        if (!authRoot) return;
+        var signup = authMode === "signup";
+        authRoot.innerHTML =
+          '<div class="auth-card" role="dialog" aria-modal="true" aria-label="' +
+            (signup ? "회원가입" : "로그인") + '">' +
+            '<div class="auth-top"><h2 class="auth-title">' +
+              (signup ? "회원가입" : "로그인") + "</h2>" +
+              '<button type="button" class="auth-close" id="auth-close" aria-label="닫기">✕</button></div>' +
+            '<p class="auth-sub">' + (signup
+              ? "계정을 만들면 지금 기록이 서버에 저장되고, 다른 기기에서도 이어서 볼 수 있어요."
+              : "로그인하면 서버에 저장된 기록을 이 기기로 불러와요.") + "</p>" +
+            '<div class="auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">' +
+              '<button type="button" role="tab" aria-selected="' + (!signup) +
+                '" class="auth-tab' + (!signup ? " auth-tab-on" : "") +
+                '" id="auth-tab-login">로그인</button>' +
+              '<button type="button" role="tab" aria-selected="' + signup +
+                '" class="auth-tab' + (signup ? " auth-tab-on" : "") +
+                '" id="auth-tab-signup">회원가입</button></div>' +
+            '<form class="auth-form" id="auth-form" novalidate>' +
+              (signup
+                ? '<div><label class="auth-field-label" for="auth-nickname">닉네임</label>' +
+                  '<input class="auth-input" id="auth-nickname" type="text" maxlength="20" ' +
+                  'placeholder="랭킹에 보일 이름" autocomplete="nickname" value="' +
+                  esc(pendingNickname) + '" /></div>'
+                : "") +
+              '<div><label class="auth-field-label" for="auth-email">이메일</label>' +
+                '<input class="auth-input" id="auth-email" type="email" required ' +
+                'placeholder="you@example.com" autocomplete="email" /></div>' +
+              '<div><label class="auth-field-label" for="auth-password">비밀번호</label>' +
+                '<input class="auth-input" id="auth-password" type="password" required minlength="6" ' +
+                'placeholder="6자 이상" autocomplete="' +
+                (signup ? "new-password" : "current-password") + '" /></div>' +
+              '<p class="auth-error" id="auth-error" role="alert">' + esc(error || "") + "</p>" +
+              '<p class="auth-notice" id="auth-notice">' + esc(notice || "") + "</p>" +
+              '<button type="submit" class="auth-submit" id="auth-submit"' +
+                (authBusy ? " disabled" : "") + ">" +
+                (authBusy ? "처리 중…" : signup ? "가입하고 기록 저장하기" : "로그인") +
+              "</button></form>" +
+            '<button type="button" class="auth-later" id="auth-later">' +
+              "로그인 없이 이 기기에서만 쓰기</button>" +
+          "</div>";
+        document.getElementById("auth-close").addEventListener("click", closeAuth);
+        document.getElementById("auth-later").addEventListener("click", closeAuth);
+        document.getElementById("auth-tab-login").addEventListener("click", function () {
+          if (authMode !== "login") { authMode = "login"; renderAuth("", ""); }
+        });
+        document.getElementById("auth-tab-signup").addEventListener("click", function () {
+          if (authMode !== "signup") { authMode = "signup"; renderAuth("", ""); }
+        });
+        document.getElementById("auth-form").addEventListener("submit", submitAuth);
+        authRoot.onclick = function (e) { if (e.target === authRoot) closeAuth(); };
+      }
+      function authErrorText(err) {
+        var msg = (err && err.message) || "";
+        if (/invalid login credentials/i.test(msg)) return "이메일이나 비밀번호가 맞지 않아요.";
+        if (/already registered|already been registered|user already exists/i.test(msg)) {
+          return "이미 가입된 이메일이에요. 로그인해 주세요.";
+        }
+        if (/email not confirmed/i.test(msg)) {
+          return "메일 확인이 먼저 필요해요. 받은 메일의 링크를 눌러 주세요.";
+        }
+        if (/password should be at least/i.test(msg)) return "비밀번호는 6자 이상으로 정해 주세요.";
+        if (/unable to validate email|invalid email/i.test(msg)) {
+          return "이메일 주소를 다시 확인해 주세요.";
+        }
+        if (/rate limit|too many/i.test(msg)) {
+          return "요청이 너무 많아요. 잠시 뒤에 다시 해 주세요.";
+        }
+        if (/fetch|network/i.test(msg)) return "네트워크 연결을 확인해 주세요.";
+        return "처리하지 못했어요. 잠시 뒤에 다시 해 주세요.";
+      }
+      function setAuthBusy() {
+        var btn = document.getElementById("auth-submit");
+        if (btn) { btn.disabled = true; btn.textContent = "처리 중…"; }
+        var err = document.getElementById("auth-error");
+        if (err) err.textContent = "";
+        var notice = document.getElementById("auth-notice");
+        if (notice) notice.textContent = "";
+      }
+      function submitAuth(e) {
+        e.preventDefault();
+        if (authBusy || !client) return;
+        var email = document.getElementById("auth-email").value.trim();
+        var password = document.getElementById("auth-password").value;
+        if (!email || email.indexOf("@") < 1) {
+          renderAuthKeep("이메일 주소를 다시 확인해 주세요.", "");
+          return;
+        }
+        if (password.length < 6) {
+          renderAuthKeep("비밀번호는 6자 이상으로 정해 주세요.", "");
+          return;
+        }
+        authBusy = true;
+        if (authMode === "signup") {
+          pendingNickname = document.getElementById("auth-nickname").value.trim();
+          if (!pendingNickname) {
+            authBusy = false;
+            renderAuthKeep("랭킹에 보일 닉네임을 적어 주세요.", "");
+            return;
+          }
+          setAuthBusy();
+          client.auth.signUp({
+            email: email, password: password,
+            options: { data: { nickname: pendingNickname } }
+          }).then(function (res) {
+            authBusy = false;
+            if (res.error) { renderAuthKeep(authErrorText(res.error), ""); return; }
+            var identities = res.data && res.data.user && res.data.user.identities;
+            if (identities && identities.length === 0) {
+              authMode = "login";
+              renderAuthKeep("이미 가입된 이메일이에요. 로그인해 주세요.", "");
+              return;
+            }
+            if (res.data && res.data.session) {
+              user = res.data.session.user;
+              sessionChecked = true;
+              closeAuth();
+              renderAccountCard();
+              reconcile();
+            } else {
+              authMode = "login";
+              renderAuthKeep("", "확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.");
+            }
+          }).catch(function (err) {
+            authBusy = false;
+            renderAuthKeep(authErrorText(err), "");
+          });
+        } else {
+          setAuthBusy();
+          client.auth.signInWithPassword({ email: email, password: password })
+            .then(function (res) {
+              authBusy = false;
+              if (res.error) { renderAuthKeep(authErrorText(res.error), ""); return; }
+              user = res.data.user;
+              sessionChecked = true;
+              closeAuth();
+              renderAccountCard();
+              reconcile();
+            }).catch(function (err) {
+              authBusy = false;
+              renderAuthKeep(authErrorText(err), "");
+            });
+        }
+      }
+      /* 입력값을 지우지 않고 오류/안내만 바꾼다. */
+      function renderAuthKeep(error, notice) {
+        var emailEl = document.getElementById("auth-email");
+        var email = emailEl ? emailEl.value : "";
+        var nickEl = document.getElementById("auth-nickname");
+        if (nickEl) pendingNickname = nickEl.value;
+        renderAuth(error, notice);
+        var nextEmail = document.getElementById("auth-email");
+        if (nextEmail) nextEmail.value = email;
+      }
+      function logout() {
+        if (!client) return;
+        setStatus("로그아웃 중…", "");
+        client.auth.signOut().then(function () {
+          user = null;
+          profile = null;
+          conflict = null;
+          pendingNickname = "";
+          setStatus("로그인 안 함 · 이 기기에만 저장 중", "");
+          renderAccountCard();
+          loadRanking();
+        }).catch(function () {
+          setStatus("로그아웃하지 못했어요. 다시 눌러 주세요", "err");
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && authRoot && !authRoot.hidden) closeAuth();
+        if (e.key === "Escape" && conflictRoot && !conflictRoot.hidden) closeConflict();
+      });
+
+      /* ---------------- 화면: 기록 충돌 고르기 ---------------- */
+      var conflictRoot = null;
+      function openConflict() {
+        if (!conflict) return;
+        if (!conflictRoot) {
+          conflictRoot = document.createElement("div");
+          conflictRoot.className = "auth-overlay";
+          conflictRoot.id = "conflict-overlay";
+          document.body.appendChild(conflictRoot);
+        }
+        var local = store.snapshot();
+        conflictRoot.hidden = false;
+        document.body.style.overflow = "hidden";
+        conflictRoot.innerHTML =
+          '<div class="auth-card" role="dialog" aria-modal="true" aria-label="어느 기록을 쓸지 고르기">' +
+            '<div class="auth-top"><h2 class="auth-title">기록이 두 개예요</h2>' +
+            '<button type="button" class="auth-close" id="conflict-close" aria-label="닫기">✕</button></div>' +
+            '<p class="auth-sub">이 기기 기록과 서버 기록이 서로 달라요. ' +
+            "쓸 기록을 고르면 다른 쪽은 그 기록으로 바뀌어요.</p>" +
+            '<button type="button" class="auth-choice" id="conflict-local">' +
+              '<span class="auth-choice-name">이 기기 기록 쓰기</span>' +
+              '<span class="auth-choice-sub">' + esc(summarize(local)) + "</span></button>" +
+            '<button type="button" class="auth-choice" id="conflict-remote">' +
+              '<span class="auth-choice-name">서버 기록 쓰기</span>' +
+              '<span class="auth-choice-sub">' + esc(summarize(conflict.remote)) + "</span></button>" +
+            '<button type="button" class="auth-later" id="conflict-later">나중에 정하기</button>' +
+          "</div>";
+        document.getElementById("conflict-close").addEventListener("click", closeConflict);
+        document.getElementById("conflict-later").addEventListener("click", closeConflict);
+        document.getElementById("conflict-local").addEventListener("click", function () {
+          conflict = null;
+          closeConflict();
+          renderAccountCard();
+          pushNow();
+        });
+        document.getElementById("conflict-remote").addEventListener("click", function () {
+          var remote = conflict.remote;
+          var updatedAt = conflict.remoteUpdatedAt;
+          conflict = null;
+          setBase(hashState(remote), updatedAt);
+          store.replaceState(remote);
+          window.location.reload();
+        });
+      }
+      function closeConflict() {
+        if (conflictRoot) conflictRoot.hidden = true;
+        if (conflict) conflictDismissedFor = conflict.remoteUpdatedAt;
+        if (!document.querySelector(".ob-overlay:not([hidden])")) {
+          document.body.style.overflow = "";
+        }
+      }
+
+      /* ---------------- 서버 저장 ---------------- */
+      function upsertProfile(state) {
+        var score = computeScore(state);
+        return client.from("profiles").upsert({
+          id: user.id,
+          nickname: nickname() || "이름 없음",
+          mmr: score.mmr,
+          tier: score.tier,
+          updated_at: new Date().toISOString()
+        }).select().single().then(function (res) {
+          if (res.error) throw res.error;
+          profile = res.data;
+          return res.data;
+        });
+      }
+      function pushNow() {
+        if (!client || !user || conflict) return Promise.resolve();
+        if (pushing) { pushQueued = true; return Promise.resolve(); }
+        var state = store.snapshot();
+        if (!state.onboarded) {
+          /* 첫 설정 전에는 빈 기록으로 서버를 덮지 않는다.
+             프로필만 만들어 두고, 설정이 끝나면 그때 저장된다. */
+          setStatus("첫 설정을 끝내면 서버에 저장돼요", "");
+          return upsertProfile(state).then(function () {
+            renderAccountCard();
+            loadRanking();
+          }).catch(function () {
+            setStatus("서버 저장에 실패했어요", "err");
+          });
+        }
+        pushing = true;
+        setStatus("서버에 저장 중…", "");
+        var hash = hashState(state);
+        return client.from("workout_state").upsert({
+          user_id: user.id,
+          state: state,
+          updated_at: new Date().toISOString()
+        }).select().single().then(function (res) {
+          if (res.error) throw res.error;
+          setBase(hash, res.data.updated_at);
+          return upsertProfile(state);
+        }).then(function () {
+          pushing = false;
+          setStatus("서버에 저장됨", "ok");
+          loadRanking();
+          if (pushQueued) { pushQueued = false; schedulePush(300); }
+        }).catch(function () {
+          pushing = false;
+          setStatus("서버 저장에 실패했어요 · 지금 동기화를 눌러 주세요", "err");
+        });
+      }
+      function schedulePush(delay) {
+        if (!user || conflict) return;
+        if (pushTimer) clearTimeout(pushTimer);
+        pushTimer = setTimeout(function () { pushTimer = null; pushNow(); }, delay || 800);
+      }
+      /* 기록이 바뀔 때마다 (data layer의 save에서) 불린다. */
+      window.__syncStateSaved = function (state) {
+        if (!user || conflict) return;
+        if (hashState(state) === baseHash()) return;
+        schedulePush(800);
+      };
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden" && pushTimer) {
+          clearTimeout(pushTimer);
+          pushTimer = null;
+          pushNow();
+        }
+      });
+
+      function saveNickname() {
+        var input = document.getElementById("acct-nickname");
+        if (!input || !user) return;
+        var name = input.value.trim();
+        if (!name) { setStatus("닉네임을 적어 주세요", "err"); input.focus(); return; }
+        pendingNickname = name;
+        if (profile) profile.nickname = name;
+        setStatus("닉네임 저장 중…", "");
+        upsertProfile(store.snapshot()).then(function () {
+          setStatus("서버에 저장됨", "ok");
+          renderAccountCard();
+          loadRanking();
+        }).catch(function () {
+          setStatus("닉네임 저장에 실패했어요", "err");
+        });
+      }
+
+      /* 로그인 직후 / 앱을 열 때 이 기기와 서버 중 어느 쪽이 최신인지 맞춘다. */
+      function reconcile() {
+        if (!client || !user) return Promise.resolve();
+        if (reconciling) return reconciling;
+        setStatus("서버 기록 확인 중…", "");
+        var stateQuery = client.from("workout_state")
+          .select("state, updated_at").eq("user_id", user.id).maybeSingle();
+        var profileQuery = client.from("profiles")
+          .select("id, nickname, mmr, tier, updated_at").eq("id", user.id).maybeSingle();
+        reconciling = Promise.all([stateQuery, profileQuery]).then(function (results) {
+          reconciling = null;
+          var stateRes = results[0], profileRes = results[1];
+          if (stateRes.error) throw stateRes.error;
+          if (!profileRes.error && profileRes.data) profile = profileRes.data;
+          var local = store.snapshot();
+          var row = stateRes.data;
+
+          if (!row || !row.state) {
+            /* 서버에 아직 기록이 없다: 이 기기 기록을 올린다. */
+            return pushNow();
+          }
+          var remote = row.state;
+          var localHash = hashState(local);
+          var remoteHash = hashState(remote);
+          var base = baseHash();
+
+          if (localHash === remoteHash) {
+            setBase(localHash, row.updated_at);
+            setStatus("서버에 저장됨", "ok");
+            renderAccountCard();
+            return upsertProfile(local).then(loadRanking).catch(function () {});
+          }
+          if (base && localHash === base) {
+            /* 이 기기는 그대로, 서버가 바뀌었다: 서버 기록을 불러온다. */
+            setStatus("서버 기록 불러오는 중…", "");
+            setBase(remoteHash, row.updated_at);
+            store.replaceState(remote);
+            window.location.reload();
+            return;
+          }
+          if ((base && remoteHash === base) || isEmptyState(remote)) {
+            /* 서버는 그대로, 이 기기가 바뀌었다: 올린다. */
+            return pushNow();
+          }
+          if (isEmptyState(local)) {
+            /* 새 기기: 서버 기록을 불러온다. */
+            setStatus("서버 기록 불러오는 중…", "");
+            setBase(remoteHash, row.updated_at);
+            store.replaceState(remote);
+            window.location.reload();
+            return;
+          }
+          /* 양쪽 다 바뀌었거나 처음 로그인인데 양쪽에 기록이 있다. */
+          conflict = { remote: remote, remoteUpdatedAt: row.updated_at };
+          setStatus("이 기기와 서버 기록이 달라요", "err");
+          renderAccountCard();
+          if (conflictDismissedFor !== row.updated_at) openConflict();
+        }).catch(function () {
+          reconciling = null;
+          setStatus("서버에 연결하지 못했어요 · 기록은 이 기기에 남아 있어요", "err");
+          renderAccountCard();
+        });
+        return reconciling;
+      }
+
+      /* ---------------- 화면: 랭킹 (티어 탭) ---------------- */
+      var rankingRows = null;
+      var rankingError = false;
+      var rankingLoading = false;
+      function tierColor(tier) {
+        var colors = {
+          "브론즈": "#d98a4b", "실버": "#aeb9c6", "골드": "#e6b800",
+          "플래티넘": "#2dd4bf", "에메랄드": "#4ade80",
+          "다이아몬드": "#38bdf8", "마스터": "#c084fc"
+        };
+        for (var name in colors) {
+          if (tier && tier.indexOf(name) === 0) return colors[name];
+        }
+        return "#a8a8a8";
+      }
+      function renderRanking() {
+        var body = document.getElementById("rank-body");
+        if (!body) return;
+        if (rankingLoading && !rankingRows) {
+          body.innerHTML = '<p class="rank-empty">랭킹을 불러오고 있어요…</p>';
+          return;
+        }
+        if (rankingError) {
+          body.innerHTML = '<p class="rank-empty">랭킹을 불러오지 못했어요. ' +
+            "네트워크를 확인하고 새로고침을 눌러 주세요.</p>";
+          return;
+        }
+        if (!rankingRows || rankingRows.length === 0) {
+          body.innerHTML = '<p class="rank-empty">아직 랭킹에 오른 사람이 없어요.' +
+            (user ? " 운동을 체크하면 내 점수가 올라가요."
+                  : " 홈에서 로그인하면 내 점수가 올라가요.") + "</p>";
+          return;
+        }
+        body.innerHTML = '<ol class="rank-list">' + rankingRows.map(function (row, i) {
+          var me = user && row.id === user.id;
+          return '<li class="rank-row' + (me ? " rank-row-me" : "") + '">' +
+            '<span class="rank-num">' + (i + 1) + "</span>" +
+            '<span class="rank-who"><span class="rank-name">' +
+              esc(row.nickname || "이름 없음") +
+              (me ? '<span class="rank-me-badge">나</span>' : "") + "</span>" +
+              '<span class="rank-tier" style="color:' + tierColor(row.tier) + '">' +
+              esc(row.tier || "브론즈 IV") + "</span></span>" +
+            '<span class="rank-mmr">' + Number(row.mmr || 0).toLocaleString() +
+              "<small>MMR</small></span></li>";
+        }).join("") + "</ol>";
+      }
+      function loadRanking() {
+        if (!client) { rankingError = true; renderRanking(); return; }
+        rankingLoading = true;
+        renderRanking();
+        client.from("profiles")
+          .select("id, nickname, mmr, tier, updated_at")
+          .order("mmr", { ascending: false })
+          .order("updated_at", { ascending: true })
+          .limit(50)
+          .then(function (res) {
+            rankingLoading = false;
+            if (res.error) { rankingError = true; }
+            else { rankingError = false; rankingRows = res.data || []; }
+            renderRanking();
+          }).catch(function () {
+            rankingLoading = false;
+            rankingError = true;
+            renderRanking();
+          });
+      }
+      function buildRankingCard() {
+        var card = document.createElement("section");
+        card.id = "ranking-card";
+        card.className = "rank-card";
+        card.setAttribute("aria-label", "MMR 랭킹");
+        card.innerHTML =
+          '<div class="rank-head"><h2 class="rank-title">랭킹</h2>' +
+          '<button type="button" class="rank-refresh" id="rank-refresh">새로고침</button></div>' +
+          '<p class="rank-sub">로그인한 사람들의 MMR 순위예요.</p>' +
+          '<div id="rank-body"></div>';
+        card.querySelector("#rank-refresh").addEventListener("click", loadRanking);
+        return card;
+      }
+
+      /* ---------------- 카드 끼워 넣기 ---------------- */
+      function ensureCards() {
+        var main = document.getElementById("main-panel");
+        if (main) {
+          var card = document.getElementById("account-card");
+          if (!card) {
+            card = document.createElement("section");
+            card.id = "account-card";
+            card.className = "acct-card";
+            card.setAttribute("aria-label", "계정과 서버 저장");
+            main.appendChild(card);
+            renderAccountCard();
+          }
+          /* 처음 설정 바꾸기 버튼 바로 아래에 둔다. */
+          var routineWrap = document.getElementById("routine-change-wrap");
+          if (routineWrap && routineWrap.parentNode &&
+              card.previousElementSibling !== routineWrap) {
+            routineWrap.insertAdjacentElement("afterend", card);
+          }
+        }
+        var tier = document.getElementById("tier-panel");
+        if (tier && !document.getElementById("ranking-card")) {
+          tier.appendChild(buildRankingCard());
+          renderRanking();
+          loadRanking();
+        }
+        /* 첫 설정 화면에서도 로그인해서 서버 기록을 불러올 수 있게. */
+        var footer = document.querySelector(".ob-overlay:not([hidden]) .ob-footer");
+        if (footer && client && sessionChecked && !user &&
+            !document.getElementById("ob-login-btn")) {
+          var dialog = footer.closest("[aria-label]");
+          if (dialog && dialog.getAttribute("aria-label").indexOf("첫 설정") >= 0) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.id = "ob-login-btn";
+            btn.className = "ob-skip";
+            btn.textContent = "이미 계정이 있어요 · 로그인하고 기록 불러오기";
+            btn.addEventListener("click", function () { openAuth("login"); });
+            footer.appendChild(btn);
+          }
+        }
+      }
+      ensureCards();
+      new MutationObserver(ensureCards).observe(document.body, {
+        childList: true, subtree: true
+      });
+
+      /* ---------------- 시작 ---------------- */
+      if (client) {
+        client.auth.onAuthStateChange(function (event, session) {
+          if (event === "SIGNED_OUT") {
+            user = null;
+            profile = null;
+            conflict = null;
+            sessionChecked = true;
+            setStatus("로그인 안 함 · 이 기기에만 저장 중", "");
+            renderAccountCard();
+            loadRanking();
+            return;
+          }
+          if (session && session.user) {
+            var isNewUser = !user || user.id !== session.user.id;
+            user = session.user;
+            sessionChecked = true;
+            if (event === "SIGNED_IN" && isNewUser) {
+              renderAccountCard();
+              reconcile();
+            }
+          }
+        });
+        client.auth.getSession().then(function (res) {
+          sessionChecked = true;
+          var session = res.data && res.data.session;
+          if (session && session.user) {
+            user = session.user;
+            renderAccountCard();
+            reconcile();
+          } else {
+            setStatus("로그인 안 함 · 이 기기에만 저장 중", "");
+            renderAccountCard();
+          }
+          ensureCards();
+        }).catch(function () {
+          sessionChecked = true;
+          setStatus("로그인 상태를 확인하지 못했어요", "err");
+          renderAccountCard();
+        });
+      } else {
+        sessionChecked = true;
+        renderAccountCard();
+      }
+    })();
     </script>
   </body>
 </html>
