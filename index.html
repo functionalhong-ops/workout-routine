@@ -359,29 +359,62 @@
       }
       .gate-overlay[hidden] { display: none; }
       .gate-header {
-        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        display: flex; align-items: center; justify-content: space-between; gap: .75rem;
         width: 100%; max-width: 64rem; margin: 0 auto; box-sizing: border-box;
-        padding: calc(1rem + env(safe-area-inset-top, 0px)) 1.25rem 1rem;
+        padding: calc(.75rem + env(safe-area-inset-top, 0px)) 1.25rem .75rem;
       }
-      .gate-brand { font-weight: 800; letter-spacing: .02em; font-size: 1rem; }
+      .gate-brand { font-weight: 800; letter-spacing: .02em; font-size: 1rem; flex: none; }
       .gate-actions { display: flex; gap: .5rem; }
       .gate-btn {
         border: 0; border-radius: 999px; background: #262626; color: #f5f5f5;
-        font: inherit; font-weight: 800; padding: .6875rem 1.375rem; cursor: pointer;
+        font: inherit; font-weight: 800; min-height: 2.75rem;
+        padding: .6875rem 1.25rem; cursor: pointer;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       }
       .gate-btn-primary { background: #00e676; color: #0a0a0a; }
       .gate-btn:disabled { opacity: .45; cursor: default; }
       .gate-btn:not(:disabled):active { transform: scale(.98); }
       .gate-main {
         flex: 1; width: 100%; max-width: 26rem; margin: 0 auto; box-sizing: border-box;
-        display: flex; flex-direction: column; justify-content: center;
-        padding: 1rem 1.25rem calc(2rem + var(--safe-bottom));
+        display: flex; flex-direction: column;
+        padding: clamp(1.5rem, 8dvh, 4rem) 1.25rem calc(1.25rem + var(--safe-bottom));
       }
-      .gate-title { font-size: 2.25rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; margin: 0; }
-      .gate-sub { color: #a8a8a8; line-height: 1.6; margin: .875rem 0 0; }
-      .gate-cta { display: grid; gap: .625rem; margin-top: 1.75rem; }
-      .gate-cta .gate-btn { padding: 1rem 1.5rem; font-size: 1.0625rem; font-weight: 900; }
-      .gate-status { color: #a8a8a8; font-weight: 700; text-align: center; margin: 1.25rem 0 0; min-height: 1.5rem; }
+      .gate-title {
+        font-size: clamp(1.875rem, 8.5vw, 2.375rem); font-weight: 800;
+        line-height: 1.18; letter-spacing: -.02em; margin: 0; word-break: keep-all;
+      }
+      .gate-sub { color: #a8a8a8; line-height: 1.6; margin: .875rem 0 0; word-break: keep-all; }
+      /* 로그인 버튼은 엄지가 닿는 화면 아래쪽에 모은다. */
+      .gate-cta { display: grid; gap: .625rem; margin-top: auto; padding-top: 2rem; }
+      .gate-cta .gate-btn { min-height: 3.5rem; padding: 1rem 1.5rem; font-size: 1.0625rem; font-weight: 900; }
+      .gate-email-row { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
+      .gate-status {
+        color: #a8a8a8; font-size: .875rem; font-weight: 700; text-align: center;
+        margin: .875rem 0 0; min-height: 1.3125rem; word-break: keep-all;
+      }
+      /* 카카오·구글 소셜 로그인 버튼 (게이트와 로그인 시트 공용) */
+      .social-btn {
+        position: relative; display: flex; align-items: center; justify-content: center;
+        width: 100%; min-height: 3.5rem; box-sizing: border-box;
+        border: 0; border-radius: 999px; font: inherit;
+        font-size: 1.0625rem; font-weight: 800; padding: 1rem 1.5rem 1rem 3.5rem;
+        cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .social-btn svg {
+        position: absolute; left: 1.375rem; top: 50%; transform: translateY(-50%);
+        width: 1.375rem; height: 1.375rem; flex: none;
+      }
+      .social-btn:not(:disabled):active { transform: scale(.98); }
+      .social-btn:disabled { opacity: .5; cursor: default; }
+      .social-kakao { background: #fee500; color: #191919; }
+      .social-google { background: #fff; color: #1f1f1f; }
+      .auth-divider {
+        display: flex; align-items: center; gap: .875rem;
+        color: #8a8a8a; font-size: .8125rem; font-weight: 700; margin: .375rem 0;
+      }
+      .auth-divider::before, .auth-divider::after {
+        content: ""; flex: 1; height: 1px; background: #2e2e2e;
+      }
       .gate-status-err { color: #ff7070; }
       .gate-reload {
         align-self: center; margin-top: .5rem; border: 0; background: none;
@@ -389,6 +422,10 @@
         text-underline-offset: .25rem; cursor: pointer; padding: .5rem 1rem;
       }
       .gate-reload[hidden] { display: none; }
+      @media (min-width: 640px) {
+        .gate-main { justify-content: center; padding-top: 1rem; }
+        .gate-cta { margin-top: 2.5rem; padding-top: 0; }
+      }
 
       /* ---------- 계정 / 로그인 / 동기화 / 랭킹 ---------- */
       .acct-card {
@@ -440,10 +477,21 @@
       }
       @media (min-width: 640px) { .auth-overlay { align-items: center; } }
       .auth-card {
-        width: 100%; max-width: 26rem; background: #141414;
-        border-radius: 1.75rem 1.75rem 0 0; padding: 1.5rem 1.5rem calc(1.5rem + var(--safe-bottom));
+        width: 100%; max-width: 26rem; box-sizing: border-box; background: #141414;
+        border-radius: 1.75rem 1.75rem 0 0;
+        padding: .75rem 1.25rem calc(1.25rem + var(--safe-bottom));
+        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - .75rem);
+        overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       }
-      @media (min-width: 640px) { .auth-card { border-radius: 1.75rem; margin: 1.5rem; } }
+      @media (min-width: 640px) {
+        .auth-card { border-radius: 1.75rem; margin: 1.5rem; padding: 1.5rem; }
+        .auth-handle { display: none; }
+      }
+      .auth-handle {
+        width: 2.75rem; height: .3125rem; border-radius: 999px;
+        background: #3a3a3a; margin: 0 auto 1rem;
+      }
+      .auth-social { display: grid; gap: .625rem; margin-top: 1.25rem; }
       .auth-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
       .auth-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; margin: 0; }
       .auth-close {
@@ -457,15 +505,26 @@
       }
       .auth-tab {
         border: 0; border-radius: 999px; background: none; color: #a8a8a8;
-        font: inherit; font-weight: 800; padding: .75rem 0; cursor: pointer;
+        font: inherit; font-weight: 800; min-height: 3rem; padding: .75rem 0; cursor: pointer;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       }
       .auth-tab-on { background: #f5f5f5; color: #0a0a0a; }
       .auth-form { display: grid; gap: .875rem; margin-top: 1.25rem; }
       .auth-field-label { display: block; font-weight: 700; margin-bottom: .375rem; }
+      .auth-input-wrap { position: relative; }
       .auth-input {
         width: 100%; box-sizing: border-box; background: #1a1a1a;
         border: 2px solid #2e2e2e; border-radius: 1.25rem; color: #f5f5f5;
-        font: inherit; font-size: 16px; font-weight: 700; padding: .875rem 1.125rem; outline: none;
+        font: inherit; font-size: 16px; font-weight: 700;
+        min-height: 3.5rem; padding: .875rem 1.125rem; outline: none;
+      }
+      .auth-input-has-toggle { padding-right: 4.25rem; }
+      .auth-pw-toggle {
+        position: absolute; right: .375rem; top: 50%; transform: translateY(-50%);
+        min-width: 3.5rem; min-height: 2.75rem; border: 0; border-radius: 999px;
+        background: none; color: #a8a8a8; font: inherit; font-size: .875rem;
+        font-weight: 800; cursor: pointer;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       }
       .auth-input:focus { border-color: #00e676; }
       .auth-input::placeholder { color: #5c5c5c; font-weight: 600; }
@@ -475,7 +534,9 @@
       .auth-notice:empty { display: none; }
       .auth-submit {
         border: 0; border-radius: 999px; background: #00e676; color: #0a0a0a;
-        font: inherit; font-size: 1.0625rem; font-weight: 900; padding: 1rem 1.5rem; cursor: pointer;
+        font: inherit; font-size: 1.0625rem; font-weight: 900;
+        min-height: 3.5rem; padding: 1rem 1.5rem; cursor: pointer;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       }
       .auth-submit:disabled { background: #262626; color: #a8a8a8; cursor: default; }
       .auth-submit:not(:disabled):active { transform: scale(.98); }
@@ -533,7 +594,7 @@
   <body>
     <div data-generated-space-root=""></div>
     <!-- 로그인 게이트: 로그인 전에는 이 랜딩 화면만 보인다.
-         상단 헤더에 로그인/회원가입을 두고, 로그인해야 앱으로 들어간다.
+         상단 헤더에 로그인/회원가입을 두고, 아래쪽 엄지 닿는 곳에 카카오·Google·이메일 로그인 버튼을 둔다. 로그인해야 앱으로 들어간다.
          세션이 확인되면 아래 계정 스크립트가 이 화면을 숨긴다. -->
     <div class="gate-overlay" id="auth-gate" role="dialog" aria-modal="true" aria-label="로그인">
       <header class="gate-header">
@@ -547,8 +608,13 @@
         <h1 class="gate-title">로그인하고<br />운동을 시작해요</h1>
         <p class="gate-sub">기록이 서버에 저장돼서 다른 기기에서도 이어서 볼 수 있고, 티어 랭킹에도 내 점수가 올라가요. 처음이면 가입한 뒤 체중·목표와 운동 종류를 직접 정해요.</p>
         <div class="gate-cta">
-          <button type="button" class="gate-btn gate-btn-primary" id="gate-login-big">로그인</button>
-          <button type="button" class="gate-btn" id="gate-signup-big">회원가입</button>
+          <button type="button" class="social-btn social-kakao" id="gate-kakao" data-provider="kakao"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.85 1.87 5.35 4.68 6.78-.2.74-.74 2.68-.76 2.9-.02.26.16.38.34.28.15-.08 2.39-1.63 3.45-2.35.74.11 1.5.17 2.29.17 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg><span>카카오로 시작하기</span></button>
+          <button type="button" class="social-btn social-google" id="gate-google" data-provider="google"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Google로 시작하기</span></button>
+          <div class="auth-divider" aria-hidden="true">또는 이메일로</div>
+          <div class="gate-email-row">
+            <button type="button" class="gate-btn gate-btn-primary" id="gate-login-big">로그인</button>
+            <button type="button" class="gate-btn" id="gate-signup-big">회원가입</button>
+          </div>
         </div>
         <p class="gate-status" id="gate-status" aria-live="polite">로그인 상태를 확인하고 있어요…</p>
         <button type="button" class="gate-reload" id="gate-reload" hidden>다시 불러오기</button>
@@ -1915,7 +1981,7 @@ Error generating stack: `+n.message+`
     <!-- 로그인/서버 저장/랭킹: Supabase. 로그인은 필수다: 로그인 전에는
          상단 헤더에 로그인/회원가입이 있는 게이트 랜딩만 보이고,
          로그인하면 workout_state에 기록 전체가, profiles에
-         닉네임·MMR·티어가 저장돼 다른 기기에서 이어진다. -->
+         닉네임·MMR·티어가 저장돼 다른 기기에서 이어진다. 이메일 외에 카카오·Google 소셜 로그인도 같은 계정으로 들어간다. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
     <script>
     (function () {
@@ -1946,6 +2012,29 @@ Error generating stack: `+n.message+`
       var pushing = false;
       var pushQueued = false;
       var pendingNickname = "";   /* 회원가입 폼에서 적은 닉네임 */
+      var oauthBusy = false;      /* 카카오·Google 로그인으로 이동 중인지 */
+
+      /* 소셜 로그인에서 돌아왔을 때 주소에 실려 오는 오류를 읽고,
+         주소는 깨끗하게 되돌린다. (성공하면 세션이 잡혀 게이트가 사라진다.) */
+      var oauthReturnError = (function () {
+        try {
+          var hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+          var query = new URLSearchParams(window.location.search);
+          var code = hash.get("error") || query.get("error") || "";
+          var desc = hash.get("error_description") || query.get("error_description") || "";
+          if (!code && !desc) return "";
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", window.location.pathname);
+          }
+          if (/access_denied|cancel/i.test(code + " " + desc)) {
+            return "로그인을 취소했어요. 다시 눌러 주세요.";
+          }
+          if (/unsupported|not enabled|provider/i.test(code + " " + desc)) {
+            return "이 로그인 방법은 아직 준비 중이에요. 이메일로 로그인해 주세요.";
+          }
+          return "로그인하지 못했어요. 다시 눌러 주세요.";
+        } catch (e) { return ""; }
+      })();
 
       /* ---------------- 로그인 게이트 (랜딩) ----------------
          로그인 전에는 게이트만 보인다. 세션이 확인되면 숨기고,
@@ -1959,10 +2048,11 @@ Error generating stack: `+n.message+`
         }
         var reload = document.getElementById("gate-reload");
         if (reload) reload.hidden = !showReload;
-        ["gate-login", "gate-signup", "gate-login-big", "gate-signup-big"]
+        ["gate-login", "gate-signup", "gate-login-big", "gate-signup-big",
+         "gate-kakao", "gate-google"]
           .forEach(function (id) {
             var btn = document.getElementById(id);
-            if (btn) btn.disabled = !client;
+            if (btn) btn.disabled = !client || oauthBusy;
           });
       }
       function showGate(text, isError, showReload) {
@@ -1987,12 +2077,93 @@ Error generating stack: `+n.message+`
         on("gate-login-big", function () { openAuth("login"); });
         on("gate-signup", function () { openAuth("signup"); });
         on("gate-signup-big", function () { openAuth("signup"); });
+        on("gate-kakao", function () { signInWithProvider("kakao"); });
+        on("gate-google", function () { signInWithProvider("google"); });
         on("gate-reload", function () { window.location.reload(); });
         if (!client) {
           showGate("로그인 기능을 불러오지 못했어요. 네트워크를 확인해 주세요.", true, true);
+        } else if (oauthReturnError) {
+          showGate(oauthReturnError, true, false);
         } else {
           showGate("로그인 상태를 확인하고 있어요…", false, false);
         }
+      }
+
+      /* ---------------- 카카오·Google 로그인 ----------------
+         Supabase Auth의 소셜 로그인을 쓴다. 누르면 카카오/Google
+         화면으로 이동했다가 이 주소로 돌아오고, 돌아오면 세션이
+         잡혀 게이트가 사라진다. Supabase 대시보드에서 해당
+         제공자를 켜 두어야 실제로 동작한다. */
+      var PROVIDER_NAME = { kakao: "카카오", google: "Google" };
+      function oauthErrorText(provider, err) {
+        var msg = (err && err.message) || "";
+        var name = PROVIDER_NAME[provider] || "소셜";
+        if (/unsupported|not enabled|provider is not/i.test(msg)) {
+          return name + " 로그인은 아직 준비 중이에요. 이메일로 로그인해 주세요.";
+        }
+        if (/fetch|network/i.test(msg)) return "네트워크 연결을 확인해 주세요.";
+        return name + " 로그인을 시작하지 못했어요. 잠시 뒤에 다시 해 주세요.";
+      }
+      function setSocialBusyUI(provider) {
+        document.querySelectorAll(".social-btn").forEach(function (btn) {
+          btn.disabled = oauthBusy || !client;
+          var label = btn.querySelector("span");
+          if (!label) return;
+          if (!label.getAttribute("data-label")) {
+            label.setAttribute("data-label", label.textContent);
+          }
+          label.textContent = oauthBusy && btn.getAttribute("data-provider") === provider
+            ? "이동 중…" : label.getAttribute("data-label");
+        });
+      }
+      function signInWithProvider(provider) {
+        if (!client || oauthBusy || authBusy) return;
+        oauthBusy = true;
+        setSocialBusyUI(provider);
+        setGateStatus(PROVIDER_NAME[provider] + " 로그인으로 이동하고 있어요…", false, false);
+        var options = {};
+        if (/^https?:$/.test(window.location.protocol)) {
+          options.redirectTo = window.location.origin + window.location.pathname;
+        }
+        if (provider === "google") options.queryParams = { prompt: "select_account" };
+        function fail(err) {
+          oauthBusy = false;
+          setSocialBusyUI(provider);
+          var text = oauthErrorText(provider, err);
+          if (authRoot && !authRoot.hidden) renderAuthKeep(text, "");
+          else showGate(text, true, false);
+        }
+        client.auth.signInWithOAuth({ provider: provider, options: options })
+          .then(function (res) {
+            if (res && res.error) fail(res.error);
+            /* 성공하면 브라우저가 카카오/Google 화면으로 이동한다. */
+          })
+          .catch(fail);
+      }
+      var KAKAO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+        '<path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.85 1.87 5.35 4.68 6.78' +
+        '-.2.74-.74 2.68-.76 2.9-.02.26.16.38.34.28.15-.08 2.39-1.63 3.45-2.35' +
+        '.74.11 1.5.17 2.29.17 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg>';
+      var GOOGLE_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
+        '<path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36' +
+        'c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 ' +
+        '29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>' +
+        '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 ' +
+        '1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>' +
+        '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 ' +
+        '26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>' +
+        '<path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 ' +
+        '5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+      function socialButtonsHtml() {
+        var dis = authBusy || oauthBusy ? " disabled" : "";
+        return '<div class="auth-social">' +
+          '<button type="button" class="social-btn social-kakao" id="auth-kakao" ' +
+            'data-provider="kakao"' + dis + ">" + KAKAO_SVG +
+            "<span>카카오로 시작하기</span></button>" +
+          '<button type="button" class="social-btn social-google" id="auth-google" ' +
+            'data-provider="google"' + dis + ">" + GOOGLE_SVG +
+            "<span>Google로 시작하기</span></button></div>" +
+          '<div class="auth-divider" aria-hidden="true">또는 이메일로</div>';
       }
 
       /* ---------------- 작은 도구 ---------------- */
@@ -2190,8 +2361,11 @@ Error generating stack: `+n.message+`
       function nickname() {
         if (profile && profile.nickname) return profile.nickname;
         if (pendingNickname) return pendingNickname;
-        if (user && user.user_metadata && user.user_metadata.nickname) {
-          return user.user_metadata.nickname;
+        if (user && user.user_metadata) {
+          var meta = user.user_metadata;
+          var fromMeta = meta.nickname || meta.name || meta.full_name ||
+            meta.preferred_username;
+          if (fromMeta) return String(fromMeta).slice(0, 20);
         }
         if (user && user.email) return user.email.split("@")[0];
         return "";
@@ -2224,7 +2398,8 @@ Error generating stack: `+n.message+`
             '<button type="button" class="acct-btn acct-btn-primary" id="acct-login">로그인</button>' +
             '<button type="button" class="acct-btn" id="acct-signup">회원가입</button></div>';
         } else {
-          html += '<p class="acct-email">' + esc(user.email || "") + "</p>" +
+          html += '<p class="acct-email">' +
+            esc(user.email || nickname() || "소셜 로그인 계정") + "</p>" +
             '<div class="acct-nick-row"><label for="acct-nickname">랭킹에 보일 닉네임</label>' +
             '<input class="acct-input" id="acct-nickname" type="text" maxlength="20" ' +
             'placeholder="랭킹 닉네임" value="' + esc(nickname()) + '" autocomplete="nickname" />' +
@@ -2274,7 +2449,10 @@ Error generating stack: `+n.message+`
         renderAuth("", "");
         var first = authRoot.querySelector(
           authMode === "signup" ? "#auth-nickname" : "#auth-email");
-        if (first) first.focus({ preventScroll: true });
+        if (first && window.matchMedia &&
+            window.matchMedia("(pointer: fine)").matches) {
+          first.focus({ preventScroll: true });
+        }
       }
       function closeAuth() {
         if (authRoot) authRoot.hidden = true;
@@ -2290,11 +2468,13 @@ Error generating stack: `+n.message+`
         authRoot.innerHTML =
           '<div class="auth-card" role="dialog" aria-modal="true" aria-label="' +
             (signup ? "회원가입" : "로그인") + '">' +
+            '<div class="auth-handle" aria-hidden="true"></div>' +
             '<div class="auth-top"><h2 class="auth-title">' +
               (signup ? "회원가입" : "로그인") + "</h2></div>" +
             '<p class="auth-sub">' + (signup
               ? "계정을 만들면 기록이 서버에 저장되고, 다른 기기에서도 이어서 볼 수 있어요."
               : "로그인해야 운동 기록을 볼 수 있어요. 서버에 저장된 기록을 불러와요.") + "</p>" +
+            socialButtonsHtml() +
             '<div class="auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">' +
               '<button type="button" role="tab" aria-selected="' + (!signup) +
                 '" class="auth-tab' + (!signup ? " auth-tab-on" : "") +
@@ -2306,16 +2486,23 @@ Error generating stack: `+n.message+`
               (signup
                 ? '<div><label class="auth-field-label" for="auth-nickname">닉네임</label>' +
                   '<input class="auth-input" id="auth-nickname" type="text" maxlength="20" ' +
-                  'placeholder="랭킹에 보일 이름" autocomplete="nickname" value="' +
+                  'placeholder="랭킹에 보일 이름" autocomplete="nickname" enterkeyhint="next" value="' +
                   esc(pendingNickname) + '" /></div>'
                 : "") +
               '<div><label class="auth-field-label" for="auth-email">이메일</label>' +
                 '<input class="auth-input" id="auth-email" type="email" required ' +
-                'placeholder="you@example.com" autocomplete="email" /></div>' +
+                'placeholder="you@example.com" autocomplete="email" inputmode="email" ' +
+                'autocapitalize="none" autocorrect="off" spellcheck="false" ' +
+                'enterkeyhint="next" /></div>' +
               '<div><label class="auth-field-label" for="auth-password">비밀번호</label>' +
-                '<input class="auth-input" id="auth-password" type="password" required minlength="6" ' +
+                '<div class="auth-input-wrap">' +
+                '<input class="auth-input auth-input-has-toggle" id="auth-password" ' +
+                'type="password" required minlength="6" ' +
                 'placeholder="6자 이상" autocomplete="' +
-                (signup ? "new-password" : "current-password") + '" /></div>' +
+                (signup ? "new-password" : "current-password") +
+                '" enterkeyhint="done" />' +
+                '<button type="button" class="auth-pw-toggle" id="auth-pw-toggle" ' +
+                'aria-label="비밀번호 보기" aria-pressed="false">보기</button></div></div>' +
               '<p class="auth-error" id="auth-error" role="alert">' + esc(error || "") + "</p>" +
               '<p class="auth-notice" id="auth-notice">' + esc(notice || "") + "</p>" +
               '<button type="submit" class="auth-submit" id="auth-submit"' +
@@ -2331,6 +2518,22 @@ Error generating stack: `+n.message+`
           if (authMode !== "signup") { authMode = "signup"; renderAuth("", ""); }
         });
         document.getElementById("auth-form").addEventListener("submit", submitAuth);
+        document.getElementById("auth-kakao").addEventListener("click", function () {
+          signInWithProvider("kakao");
+        });
+        document.getElementById("auth-google").addEventListener("click", function () {
+          signInWithProvider("google");
+        });
+        var pwToggle = document.getElementById("auth-pw-toggle");
+        pwToggle.addEventListener("click", function () {
+          var pw = document.getElementById("auth-password");
+          var show = pw.type === "password";
+          pw.type = show ? "text" : "password";
+          pwToggle.textContent = show ? "숨기기" : "보기";
+          pwToggle.setAttribute("aria-label", show ? "비밀번호 숨기기" : "비밀번호 보기");
+          pwToggle.setAttribute("aria-pressed", String(show));
+          pw.focus({ preventScroll: true });
+        });
         authRoot.onclick = null;
       }
       function authErrorText(err) {
@@ -2355,6 +2558,9 @@ Error generating stack: `+n.message+`
       function setAuthBusy() {
         var btn = document.getElementById("auth-submit");
         if (btn) { btn.disabled = true; btn.textContent = "처리 중…"; }
+        document.querySelectorAll(".social-btn").forEach(function (b) {
+          b.disabled = true;
+        });
         var err = document.getElementById("auth-error");
         if (err) err.textContent = "";
         var notice = document.getElementById("auth-notice");
@@ -2796,6 +3002,7 @@ Error generating stack: `+n.message+`
       if (client) {
         client.auth.onAuthStateChange(function (event, session) {
           if (event === "SIGNED_OUT") {
+            oauthReturnError = "";
             user = null;
             profile = null;
             conflict = null;
@@ -2828,7 +3035,8 @@ Error generating stack: `+n.message+`
           } else {
             setStatus("로그인 필요", "");
             renderAccountCard();
-            showGate("로그인이 필요해요.", false, false);
+            showGate(oauthReturnError || "로그인이 필요해요.",
+              !!oauthReturnError, false);
           }
           ensureCards();
         }).catch(function () {
