@@ -313,7 +313,7 @@
       .reset-yes { background: var(--danger, #ff7070); color: #0a0a0a; }
       .reset-no { background: var(--surface-2, #262626); color: var(--text, #f5f5f5); }
     </style>
-  </head>
+  <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon.svg"></head>
   <body>
     <div data-generated-space-root=""></div>
     <noscript><p style="color:#f5f5f5;font-family:sans-serif;padding:24px">운동 루틴을 쓰려면 자바스크립트를 켜 주세요.</p></noscript>
@@ -560,6 +560,11 @@
             state.routineHistory.sort(function (a, b) { return a.from < b.from ? -1 : 1; });
           }
         }
+        function sameRoutine(a, b) {
+          if (!a || !b) return false;
+          return JSON.stringify([a.id, a.schedule, a.exercises, a.sets]) ===
+            JSON.stringify([b.id, b.schedule, b.exercises, b.sets]);
+        }
         window.__routineStore = {
           needsOnboarding: function () { return !state.onboarded; },
           snapshot: function () { return JSON.parse(JSON.stringify(state)); },
@@ -579,6 +584,28 @@
           },
           saveRoutine: function (routine) {
             applyRoutine(routine, false);
+            state.onboarded = true;
+            save(state);
+          },
+          /* 처음 설정(몸 정보 + 루틴)을 나중에 다시 바꿀 때.
+             운동 기록과 시작일(DAY 1)은 건드리지 않는다. */
+          saveSettings: function (d) {
+            if (d.weightKg) {
+              var kg = Math.round(d.weightKg * 10) / 10;
+              var latest = state.weights.length
+                ? state.weights[state.weights.length - 1] : null;
+              /* 지금 체중과 다를 때만 오늘 기록으로 남긴다. */
+              if (!latest || latest.kg !== kg) {
+                state.weights = removeWhere(state.weights, function (w) { return w.date === todayStr(); });
+                state.weights.push({ date: todayStr(), kg: kg });
+                state.weights.sort(function (x, y) { return x.date < y.date ? -1 : 1; });
+              }
+            }
+            if (d.goalKg) state.goalKg = Math.round(d.goalKg * 10) / 10;
+            /* 키를 비우면 지운 것으로 본다 (선택 입력). */
+            state.heightCm = d.heightCm ? Math.round(d.heightCm * 10) / 10 : null;
+            /* 루틴이 그대로면 인터벌 설정까지 건드리지 않는다. */
+            if (!sameRoutine(state.routine, d.routine)) applyRoutine(d.routine, false);
             state.onboarded = true;
             save(state);
           },
@@ -621,8 +648,8 @@ Error generating stack: `+n.message+`
 /* ------------------------------------------------------------------
    첫 설정(온보딩) + 루틴 선택.
    - 처음 여는 사람: 체중·목표 입력 → 루틴 고르기 → 확인, 별도 화면으로.
-   - 이미 기록이 있는 사람: 건너뛰고 바로 앱. 홈의 "루틴 설정"에서
-     나중에 루틴만 바꿀 수 있다.
+   - 이미 기록이 있는 사람: 건너뛰고 바로 앱. 홈의 "처음 설정 바꾸기"에서
+     몸 정보와 루틴을 나중에 다시 바꿀 수 있다 (기록·DAY 1은 그대로).
    고른 루틴은 window.__UR 로 앱 본체에 전달돼 요일별 운동 종류,
    근력 운동 목록·개수·세트 수, 플랭크 시간, 자세 가이드 목표가
    그대로 바뀐다.
@@ -855,9 +882,12 @@ Error generating stack: `+n.message+`
 
   function bodyStepHTML() {
     var b = ui.body;
+    var isChange = ui.mode === "change";
     return '' +
-    '<h1 class="ob-title" tabindex="-1">먼저, 지금 몸부터</h1>' +
-    '<p class="ob-sub">현재 체중과 목표를 넣으면 달성률과 BMI를 계산해요. 키는 BMI용이라 선택이에요.</p>' +
+    '<h1 class="ob-title" tabindex="-1">' + (isChange ? "몸 정보 바꾸기" : "먼저, 지금 몸부터") + "</h1>" +
+    '<p class="ob-sub">' + (isChange
+      ? "지금 값으로 채워 뒀어요. 바꾸고 싶은 것만 고치면 돼요. 현재 체중을 바꾸면 오늘 체중 기록으로 저장돼요."
+      : "현재 체중과 목표를 넣으면 달성률과 BMI를 계산해요. 키는 BMI용이라 선택이에요.") + "</p>" +
     '<div class="ob-fields">' +
       '<label class="ob-field"><span class="ob-field-label">현재 체중</span>' +
         '<span class="ob-input-wrap"><input id="ob-weight" type="number" inputmode="decimal" step="0.1" min="30" max="200" placeholder="예: 72.5" value="' + esc(b.weight) + '"><span class="ob-unit">kg</span></span></label>' +
@@ -951,7 +981,8 @@ Error generating stack: `+n.message+`
     var r = selectedRoutine();
     var todayKind = r.schedule[new Date().getDay()];
     var rows = [];
-    if (ui.mode === "onboard") {
+    /* 몸 정보는 첫 설정·다시 바꾸기 모두 확인 화면에 보여준다. */
+    {
       var b = ui.body;
       if (b.weight && b.goal) {
         var diff = Math.round((parseFloat(b.weight) - parseFloat(b.goal)) * 10) / 10;
@@ -963,7 +994,7 @@ Error generating stack: `+n.message+`
         rows.push(["목표 체중", parseFloat(b.goal).toFixed(1) + "kg"]);
       }
       if (b.height) rows.push(["키", parseFloat(b.height) + "cm"]);
-      rows.push(["시작", "오늘부터 DAY 1"]);
+      if (ui.mode === "onboard") rows.push(["시작", "오늘부터 DAY 1"]);
     }
     rows.push(["루틴", r.name]);
     rows.push(["주간 일정", weekSummary(r.schedule)]);
@@ -972,9 +1003,9 @@ Error generating stack: `+n.message+`
     rows.push(["오늘", KIND[todayKind].label + (todayKind === "rest" ? " 날이에요. 스트레칭만 가볍게 해요." : " 날이에요.")]);
 
     return '' +
-    '<h1 class="ob-title" tabindex="-1">' + (ui.mode === "change" ? "이 루틴으로 바꿀까요?" : "이대로 시작할까요?") + "</h1>" +
+    '<h1 class="ob-title" tabindex="-1">' + (ui.mode === "change" ? "이대로 바꿀까요?" : "이대로 시작할까요?") + "</h1>" +
     '<p class="ob-sub">' + (ui.mode === "change"
-      ? "바꾸면 오늘 일정부터 새 루틴으로 보여요."
+      ? "바꾸면 오늘 일정부터 새 설정으로 보여요. 지난 기록과 점수는 그대로예요."
       : "스트레칭은 운동 전후로 항상 붙어요. 설정은 나중에 홈에서 바꿀 수 있어요.") + "</p>" +
     '<div class="ob-summary">' + weekStrip(r.schedule) +
       rows.map(function (row) {
@@ -985,7 +1016,8 @@ Error generating stack: `+n.message+`
   }
 
   function steps() {
-    return ui.mode === "onboard" ? ["body", "routine", "confirm"] : ["routine", "confirm"];
+    /* 다시 바꾸기도 처음 랜딩과 같은 순서로: 몸 정보 → 루틴 → 확인 */
+    return ["body", "routine", "confirm"];
   }
 
   function render(focusTitle) {
@@ -997,12 +1029,12 @@ Error generating stack: `+n.message+`
     var isLast = ui.step === list.length - 1;
     var nextDisabled = step === "routine" && ui.selectedId === "custom" && customError();
     var primaryLabel = isLast
-      ? (ui.mode === "change" ? "이 루틴으로 바꾸기" : "이대로 시작하기")
+      ? (ui.mode === "change" ? "이대로 바꾸기" : "이대로 시작하기")
       : "다음";
 
     root.innerHTML =
       '<div class="ob-inner" role="dialog" aria-modal="true" aria-label="' +
-        (ui.mode === "change" ? "루틴 바꾸기" : "운동 루틴 첫 설정") + '">' +
+        (ui.mode === "change" ? "처음 설정 바꾸기" : "운동 루틴 첫 설정") + '">' +
         '<div class="ob-top">' +
           '<span class="ob-brand">운동 루틴</span>' +
           (ui.mode === "change"
@@ -1017,7 +1049,7 @@ Error generating stack: `+n.message+`
             ? '<button type="button" class="ob-back" data-action="back">이전</button>' : "") +
           '<button type="button" class="ob-primary" data-action="' + (isLast ? "finish" : "next") + '"' +
             (nextDisabled ? " disabled" : "") + ">" + primaryLabel + "</button>" +
-          (step === "body"
+          (step === "body" && ui.mode === "onboard"
             ? '<button type="button" class="ob-skip" data-action="skip">체중은 나중에 입력할게요</button>' : "") +
         "</div>" +
       "</div>";
@@ -1087,10 +1119,17 @@ Error generating stack: `+n.message+`
       reps[m.key] = found ? found.reps
         : { pushup: 15, squat: 20, legraise: 15, mountain: 30, plank: 45 }[m.key];
     });
+    var savedWeights = Array.isArray(snapshot.weights) ? snapshot.weights : [];
+    var latestWeight = savedWeights.length ? savedWeights[savedWeights.length - 1].kg : null;
     ui = {
       mode: mode,
       step: 0,
-      body: { weight: "", goal: "", height: "" },
+      /* 다시 바꾸기에서는 지금 값을 채워 두고 고친 것만 반영한다. */
+      body: mode === "change" ? {
+        weight: latestWeight != null ? String(latestWeight) : "",
+        goal: snapshot.goalKg ? String(snapshot.goalKg) : "",
+        height: snapshot.heightCm ? String(snapshot.heightCm) : ""
+      } : { weight: "", goal: "", height: "" },
       selectedId: mode === "change" && currentRoutine.id ? currentRoutine.id : "diet",
       custom: {
         schedule: base.schedule.slice(),
@@ -1120,7 +1159,12 @@ Error generating stack: `+n.message+`
   function finish() {
     var routine = selectedRoutine();
     if (ui.mode === "change") {
-      store.saveRoutine(routine);
+      store.saveSettings({
+        weightKg: parseField(ui.body.weight),
+        goalKg: parseField(ui.body.goal),
+        heightCm: parseField(ui.body.height),
+        routine: routine
+      });
     } else {
       store.saveOnboarding({
         weightKg: parseField(ui.body.weight),
@@ -1158,9 +1202,14 @@ Error generating stack: `+n.message+`
     if (action === "next") {
       if (steps()[ui.step] === "body") {
         if (bodyError()) { updateBodyLive(); return; }
-        /* 체중만 넣었으면 목표를 5kg 아래로 제안해 둔다. */
         var w = parseField(ui.body.weight);
-        if (w && !ui.body.goal) ui.body.goal = String(Math.max(30, Math.round((w - 5) * 10) / 10));
+        if (ui.mode === "onboard") {
+          /* 체중만 넣었으면 목표를 5kg 아래로 제안해 둔다. */
+          if (w && !ui.body.goal) ui.body.goal = String(Math.max(30, Math.round((w - 5) * 10) / 10));
+        } else if (!ui.body.goal && snapshot.goalKg) {
+          /* 다시 바꾸기에서 목표를 비우면 지금 목표를 그대로 둔다. */
+          ui.body.goal = String(snapshot.goalKg);
+        }
       }
       ui.step++;
       render(true);
@@ -1213,7 +1262,7 @@ Error generating stack: `+n.message+`
     if (event.key === "Escape" && ui && ui.mode === "change" && root && !root.hidden) closeUI();
   });
 
-  /* ---------------- 앱 본체 로딩 + 루틴 설정 버튼 ---------------- */
+  /* ---------------- 앱 본체 로딩 + 처음 설정 바꾸기 버튼 ---------------- */
   /* ---------------- 기록 탭: 이번 주 쉬는 날 + 기록 초기화 ---------------- */
   function buildRestCard() {
     var today = dateStrOf(new Date());
@@ -1378,8 +1427,8 @@ Error generating stack: `+n.message+`
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "ob-routine-btn";
-          btn.textContent = "루틴 설정 · " + (currentRoutine.name || "다이어트 기본");
-          btn.setAttribute("aria-label", "루틴 바꾸기, 지금 루틴은 " + (currentRoutine.name || "다이어트 기본"));
+          btn.textContent = "처음 설정 바꾸기 · " + (currentRoutine.name || "다이어트 기본");
+          btn.setAttribute("aria-label", "처음 설정 바꾸기, 몸 정보와 루틴을 다시 정해요. 지금 루틴은 " + (currentRoutine.name || "다이어트 기본"));
           btn.addEventListener("click", function () { openUI("change"); });
           wrap.appendChild(btn);
           buttons[i].parentNode.insertAdjacentElement("afterend", wrap);
