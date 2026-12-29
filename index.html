@@ -392,7 +392,7 @@
         color: #a8a8a8; font-size: .875rem; font-weight: 700; text-align: center;
         margin: .875rem 0 0; min-height: 1.3125rem; word-break: keep-all;
       }
-      /* 카카오·구글 소셜 로그인 버튼 (게이트와 로그인 시트 공용) */
+      /* Google 소셜 로그인 버튼 (게이트와 로그인 시트 공용) */
       .social-btn {
         position: relative; display: flex; align-items: center; justify-content: center;
         width: 100%; min-height: 3.5rem; box-sizing: border-box;
@@ -406,7 +406,6 @@
       }
       .social-btn:not(:disabled):active { transform: scale(.98); }
       .social-btn:disabled { opacity: .5; cursor: default; }
-      .social-kakao { background: #fee500; color: #191919; }
       .social-google { background: #fff; color: #1f1f1f; }
       .auth-divider {
         display: flex; align-items: center; gap: .875rem;
@@ -594,7 +593,7 @@
   <body>
     <div data-generated-space-root=""></div>
     <!-- 로그인 게이트: 로그인 전에는 이 랜딩 화면만 보인다.
-         상단 헤더에 로그인/회원가입을 두고, 아래쪽 엄지 닿는 곳에 카카오·Google·이메일 로그인 버튼을 둔다. 로그인해야 앱으로 들어간다.
+         상단 헤더에 로그인/회원가입을 두고, 아래쪽 엄지 닿는 곳에 Google·이메일 로그인 버튼을 둔다. 로그인해야 앱으로 들어간다.
          세션이 확인되면 아래 계정 스크립트가 이 화면을 숨긴다. -->
     <div class="gate-overlay" id="auth-gate" role="dialog" aria-modal="true" aria-label="로그인">
       <header class="gate-header">
@@ -608,7 +607,6 @@
         <h1 class="gate-title">로그인하고<br />운동을 시작해요</h1>
         <p class="gate-sub">기록이 서버에 저장돼서 다른 기기에서도 이어서 볼 수 있고, 티어 랭킹에도 내 점수가 올라가요. 처음이면 가입한 뒤 체중·목표와 운동 종류를 직접 정해요.</p>
         <div class="gate-cta">
-          <button type="button" class="social-btn social-kakao" id="gate-kakao" data-provider="kakao"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.85 1.87 5.35 4.68 6.78-.2.74-.74 2.68-.76 2.9-.02.26.16.38.34.28.15-.08 2.39-1.63 3.45-2.35.74.11 1.5.17 2.29.17 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg><span>카카오로 시작하기</span></button>
           <button type="button" class="social-btn social-google" id="gate-google" data-provider="google"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Google로 시작하기</span></button>
           <div class="auth-divider" aria-hidden="true">또는 이메일로</div>
           <div class="gate-email-row">
@@ -1981,7 +1979,7 @@ Error generating stack: `+n.message+`
     <!-- 로그인/서버 저장/랭킹: Supabase. 로그인은 필수다: 로그인 전에는
          상단 헤더에 로그인/회원가입이 있는 게이트 랜딩만 보이고,
          로그인하면 workout_state에 기록 전체가, profiles에
-         닉네임·MMR·티어가 저장돼 다른 기기에서 이어진다. 이메일 외에 카카오·Google 소셜 로그인도 같은 계정으로 들어간다. -->
+         닉네임·MMR·티어가 저장돼 다른 기기에서 이어진다. 이메일 외에 Google 소셜 로그인도 같은 계정으로 들어간다. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
     <script>
     (function () {
@@ -2012,7 +2010,7 @@ Error generating stack: `+n.message+`
       var pushing = false;
       var pushQueued = false;
       var pendingNickname = "";   /* 회원가입 폼에서 적은 닉네임 */
-      var oauthBusy = false;      /* 카카오·Google 로그인으로 이동 중인지 */
+      var oauthBusy = false;      /* Google 로그인으로 이동 중인지 */
 
       /* 소셜 로그인에서 돌아왔을 때 주소에 실려 오는 오류를 읽고,
          주소는 깨끗하게 되돌린다. (성공하면 세션이 잡혀 게이트가 사라진다.) */
@@ -2049,7 +2047,7 @@ Error generating stack: `+n.message+`
         var reload = document.getElementById("gate-reload");
         if (reload) reload.hidden = !showReload;
         ["gate-login", "gate-signup", "gate-login-big", "gate-signup-big",
-         "gate-kakao", "gate-google"]
+         "gate-google"]
           .forEach(function (id) {
             var btn = document.getElementById(id);
             if (btn) btn.disabled = !client || oauthBusy;
@@ -2077,7 +2075,6 @@ Error generating stack: `+n.message+`
         on("gate-login-big", function () { openAuth("login"); });
         on("gate-signup", function () { openAuth("signup"); });
         on("gate-signup-big", function () { openAuth("signup"); });
-        on("gate-kakao", function () { signInWithProvider("kakao"); });
         on("gate-google", function () { signInWithProvider("google"); });
         on("gate-reload", function () { window.location.reload(); });
         if (!client) {
@@ -2089,12 +2086,12 @@ Error generating stack: `+n.message+`
         }
       }
 
-      /* ---------------- 카카오·Google 로그인 ----------------
-         Supabase Auth의 소셜 로그인을 쓴다. 누르면 카카오/Google
+      /* ---------------- Google 로그인 ----------------
+         Supabase Auth의 Google 소셜 로그인을 쓴다. 누르면 Google
          화면으로 이동했다가 이 주소로 돌아오고, 돌아오면 세션이
-         잡혀 게이트가 사라진다. Supabase 대시보드에서 해당
+         잡혀 게이트가 사라진다. Supabase 대시보드에서 Google
          제공자를 켜 두어야 실제로 동작한다. */
-      var PROVIDER_NAME = { kakao: "카카오", google: "Google" };
+      var PROVIDER_NAME = { google: "Google" };
       function oauthErrorText(provider, err) {
         var msg = (err && err.message) || "";
         var name = PROVIDER_NAME[provider] || "소셜";
@@ -2136,14 +2133,10 @@ Error generating stack: `+n.message+`
         client.auth.signInWithOAuth({ provider: provider, options: options })
           .then(function (res) {
             if (res && res.error) fail(res.error);
-            /* 성공하면 브라우저가 카카오/Google 화면으로 이동한다. */
+            /* 성공하면 브라우저가 Google 화면으로 이동한다. */
           })
           .catch(fail);
       }
-      var KAKAO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-        '<path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.85 1.87 5.35 4.68 6.78' +
-        '-.2.74-.74 2.68-.76 2.9-.02.26.16.38.34.28.15-.08 2.39-1.63 3.45-2.35' +
-        '.74.11 1.5.17 2.29.17 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg>';
       var GOOGLE_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
         '<path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36' +
         'c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 ' +
@@ -2157,9 +2150,6 @@ Error generating stack: `+n.message+`
       function socialButtonsHtml() {
         var dis = authBusy || oauthBusy ? " disabled" : "";
         return '<div class="auth-social">' +
-          '<button type="button" class="social-btn social-kakao" id="auth-kakao" ' +
-            'data-provider="kakao"' + dis + ">" + KAKAO_SVG +
-            "<span>카카오로 시작하기</span></button>" +
           '<button type="button" class="social-btn social-google" id="auth-google" ' +
             'data-provider="google"' + dis + ">" + GOOGLE_SVG +
             "<span>Google로 시작하기</span></button></div>" +
@@ -2518,9 +2508,6 @@ Error generating stack: `+n.message+`
           if (authMode !== "signup") { authMode = "signup"; renderAuth("", ""); }
         });
         document.getElementById("auth-form").addEventListener("submit", submitAuth);
-        document.getElementById("auth-kakao").addEventListener("click", function () {
-          signInWithProvider("kakao");
-        });
         document.getElementById("auth-google").addEventListener("click", function () {
           signInWithProvider("google");
         });
