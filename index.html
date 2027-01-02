@@ -2,10 +2,10 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="dark" />
     <title>운동 루틴</title>
-    <!-- build: 2027-01-02-core -->
+    <!-- build: 2027-01-02-notch-goal -->
     <meta name="description" content="오늘 운동 체크·타이머·체중·캘린더·티어" />
     <!-- PWA: installable, standalone, dark splash.
          배포는 이 index.html 파일 하나로만 올라가므로 manifest·아이콘·
@@ -24,11 +24,18 @@
   --bg: #0a0a0a; --surface: #171717; --surface-2: #232323;
   --text: #f5f5f5; --dim: #a8a8a8; --accent: #00e676;
   --cardio: #ff7a1a; --danger: #ff7070;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* 키보드가 차지하는 높이와 지금 보이는 화면 높이.
+     아래 스크립트가 visualViewport로 재서 넣어 준다. */
+  --kb: 0px;
+  --vvh: 100dvh;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { height: auto; -webkit-text-size-adjust: 100%; }
+html { height: auto; background: var(--bg); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -40,7 +47,13 @@ button:active { transform: scale(.98); }
 input { font: inherit; }
 [hidden] { display: none !important; }
 
-.app { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem calc(6.75rem + var(--safe-bottom)); }
+.app {
+  max-width: 46rem; margin: 0 auto;
+  padding: calc(1.25rem + var(--safe-top)) calc(1rem + var(--safe-right))
+    calc(6.75rem + var(--safe-bottom)) calc(1rem + var(--safe-left));
+}
+/* 키보드가 올라오면 하단 탭은 비켜 주고, 본문 아래 여백도 그만큼 줄인다. */
+body.kb-open .app { padding-bottom: calc(1.5rem + var(--kb)); }
 .panel > h1 { font-size: 1.75rem; font-weight: 900; letter-spacing: -.02em; margin: .25rem 0 1rem; }
 .card { background: var(--surface); border-radius: 1.25rem; padding: 1.125rem; margin-top: .875rem; }
 .card h2 { font-size: 1.0625rem; font-weight: 800; margin: 0 0 .75rem; }
@@ -119,6 +132,48 @@ input { font: inherit; }
 .weight-unit { color: var(--dim); font-weight: 800; }
 .field-label { display: block; font-weight: 700; margin-bottom: .375rem; }
 
+/* 목표 체중 달성률: 링 + 진행 바 + 시작/지금/목표 숫자 */
+.goal-viz { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+.goal-ring { position: relative; flex: none; width: 5.25rem; height: 5.25rem; }
+.goal-ring svg { display: block; transform: rotate(-90deg); }
+.goal-ring-track { fill: none; stroke: var(--surface-2); stroke-width: 9; }
+.goal-ring-fill {
+  fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round;
+  transition: stroke-dashoffset .6s ease;
+}
+.goal-ring-pct {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 1.0625rem; font-weight: 900; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.goal-viz-main { flex: 1; min-width: 0; }
+.goal-viz-head { font-weight: 900; font-size: 1.0625rem; margin: 0; }
+.goal-viz-head b { color: var(--accent); }
+.goal-viz-sub { color: var(--dim); font-weight: 700; font-size: .8125rem; margin: .25rem 0 0; }
+.goal-bar {
+  position: relative; height: .625rem; border-radius: 999px;
+  background: var(--surface-2); margin-top: .75rem;
+}
+.goal-bar-fill {
+  position: absolute; inset: 0 auto 0 0; border-radius: 999px;
+  background: var(--accent); transition: width .6s ease;
+}
+.goal-bar-tick {
+  position: absolute; top: 50%; width: 2px; height: .875rem;
+  transform: translate(-50%, -50%); background: #0a0a0a; opacity: .55;
+}
+.goal-bar-labels {
+  display: flex; justify-content: space-between; gap: .5rem;
+  color: var(--dim); font-size: .75rem; font-weight: 800; margin-top: .375rem;
+  font-variant-numeric: tabular-nums;
+}
+.goal-bar-labels .goal-bar-now { color: var(--text); }
+@media (max-width: 22rem) {
+  .goal-viz { gap: .75rem; }
+  .goal-ring { width: 4.5rem; height: 4.5rem; }
+  .goal-ring svg { width: 4.5rem; height: 4.5rem; }
+}
+
 /* 캘린더 */
 .cal-head { display: flex; align-items: center; justify-content: space-between; }
 .cal-title { font-size: 1.25rem; font-weight: 900; margin: 0; }
@@ -166,7 +221,9 @@ input { font: inherit; }
 .tier-mmr { color: var(--dim); font-weight: 800; margin: .375rem 0 0; }
 .tier-mmr b { color: var(--text); font-size: 1.25rem; }
 .progress { height: .625rem; border-radius: 999px; background: var(--surface-2); margin-top: 1rem; overflow: hidden; }
+.progress { position: relative; }
 .progress span { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .3s ease; }
+.progress-pct { font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
 details.fold { background: var(--surface); border-radius: 1.25rem; padding: 1.125rem; margin-top: .875rem; }
 details.fold summary { font-weight: 800; cursor: pointer; list-style: none; }
 details.fold summary::-webkit-details-marker { display: none; }
@@ -188,8 +245,12 @@ details.fold[open] summary::after { content: "−"; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
   background: rgba(10, 10, 10, .92); backdrop-filter: blur(12px);
   border-top: 1px solid #262626;
+  padding-right: var(--safe-right);
   padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  transition: transform .25s ease, visibility .25s;
 }
+body.kb-open .tabbar { transform: translateY(110%); visibility: hidden; }
 .tabbar-inner {
   max-width: 46rem; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr);
 }
@@ -206,12 +267,20 @@ details.fold[open] summary::after { content: "−"; }
 }
 .timer-sheet {
   width: 100%; max-width: 34rem; background: #141414;
-  border-radius: 1.75rem 1.75rem 0 0; padding: 1.5rem 1.25rem calc(1.5rem + var(--safe-bottom));
+  border-radius: 1.75rem 1.75rem 0 0;
+  padding: 1.5rem calc(1.25rem + var(--safe-right))
+    calc(1.5rem + var(--safe-bottom)) calc(1.25rem + var(--safe-left));
+  max-height: calc(var(--vvh) - var(--safe-top));
+  overflow-y: auto; overscroll-behavior: contain;
   text-align: center;
 }
 @media (min-width: 40rem) {
   .timer-overlay { align-items: center; }
-  .timer-sheet { border-radius: 1.75rem; margin: 1.5rem; }
+  .timer-sheet {
+    border-radius: 1.75rem;
+    margin: calc(1.5rem + var(--safe-top)) calc(1.5rem + var(--safe-right))
+      calc(1.5rem + var(--safe-bottom)) calc(1.5rem + var(--safe-left));
+  }
 }
 .timer-title { font-size: 1.125rem; font-weight: 900; margin: 0; }
 .timer-clock {
@@ -234,24 +303,27 @@ details.fold[open] summary::after { content: "−"; }
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(5.5rem + var(--safe-bottom)); z-index: 90;
   background: #f5f5f5; color: #0a0a0a; font-weight: 800;
-  border-radius: 999px; padding: .75rem 1.25rem; max-width: calc(100vw - 2rem);
+  border-radius: 999px; padding: .75rem 1.25rem; max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 2rem);
   text-align: center;
 }
+body.kb-open .toast { bottom: calc(1rem + var(--kb)); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
       /* ---------- 첫 설정 / 루틴 고르기 (아래 인라인 스크립트) ---------- */
       .ob-overlay {
         position: fixed; inset: 0; z-index: 80; overflow-y: auto;
+        height: var(--vvh);
         background: #0a0a0a; color: #f5f5f5;
         font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       }
       .ob-overlay[hidden] { display: none; }
       .ob-inner {
-        max-width: 38rem; margin: 0 auto; min-height: 100dvh;
+        max-width: 38rem; margin: 0 auto; min-height: 100%;
         display: flex; flex-direction: column;
-        padding: calc(1.25rem + env(safe-area-inset-top, 0px)) 1.25rem 0;
+        padding: calc(1.25rem + var(--safe-top)) calc(1.25rem + var(--safe-right))
+          0 calc(1.25rem + var(--safe-left));
       }
       .ob-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
       .ob-brand { font-weight: 800; letter-spacing: .02em; color: #a8a8a8; font-size: .875rem; flex: none; }
@@ -412,6 +484,8 @@ details.fold[open] summary::after { content: "−"; }
         display: flex; flex-wrap: wrap; gap: .75rem; align-items: stretch;
         background: linear-gradient(to bottom, rgba(10,10,10,0), #0a0a0a 32%);
       }
+      /* 키보드가 올라오면 홈 인디케이터 여백은 빼서 버튼이 키보드에 붙는다 */
+      body.kb-open .ob-footer { padding-bottom: .875rem; }
       .ob-back {
         flex: none; border: 0; border-radius: 999px; background: #262626; color: #f5f5f5;
         font: inherit; font-weight: 800; padding: 1rem 1.5rem; cursor: pointer;
@@ -489,6 +563,7 @@ details.fold[open] summary::after { content: "−"; }
       /* ---------- 로그인 게이트 (랜딩 상단 헤더 + 로그인 필수) ---------- */
       .gate-overlay {
         position: fixed; inset: 0; z-index: 85; overflow-y: auto;
+        height: var(--vvh);
         background: #0a0a0a; color: #f5f5f5;
         font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -498,7 +573,7 @@ details.fold[open] summary::after { content: "−"; }
       .gate-header {
         display: flex; align-items: center; justify-content: space-between; gap: .75rem;
         width: 100%; max-width: 64rem; margin: 0 auto; box-sizing: border-box;
-        padding: calc(.75rem + env(safe-area-inset-top, 0px)) 1.25rem .75rem;
+        padding: calc(.75rem + var(--safe-top)) calc(1.25rem + var(--safe-right)) .75rem calc(1.25rem + var(--safe-left));
       }
       .gate-brand { font-weight: 800; letter-spacing: .02em; font-size: 1rem; flex: none; }
       .gate-actions { display: flex; gap: .5rem; }
@@ -514,7 +589,8 @@ details.fold[open] summary::after { content: "−"; }
       .gate-main {
         flex: 1; width: 100%; max-width: 26rem; margin: 0 auto; box-sizing: border-box;
         display: flex; flex-direction: column;
-        padding: clamp(1.5rem, 8dvh, 4rem) 1.25rem calc(1.25rem + var(--safe-bottom));
+        padding: clamp(1.5rem, 8dvh, 4rem) calc(1.25rem + var(--safe-right))
+          calc(1.25rem + var(--safe-bottom)) calc(1.25rem + var(--safe-left));
       }
       .gate-title {
         font-size: clamp(1.875rem, 8.5vw, 2.375rem); font-weight: 800;
@@ -606,6 +682,7 @@ details.fold[open] summary::after { content: "−"; }
 
       .auth-overlay {
         position: fixed; inset: 0; z-index: 90; overflow-y: auto;
+        height: var(--vvh);
         background: rgba(0,0,0,.72); color: #f5f5f5;
         font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -615,12 +692,18 @@ details.fold[open] summary::after { content: "−"; }
       .auth-card {
         width: 100%; max-width: 26rem; box-sizing: border-box; background: #141414;
         border-radius: 1.75rem 1.75rem 0 0;
-        padding: .75rem 1.25rem calc(1.25rem + var(--safe-bottom));
-        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - .75rem);
+        padding: .75rem calc(1.25rem + var(--safe-right))
+          calc(1.25rem + var(--safe-bottom)) calc(1.25rem + var(--safe-left));
+        max-height: calc(var(--vvh) - var(--safe-top) - .75rem);
         overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       }
+      body.kb-open .auth-card { padding-bottom: 1.25rem; }
       @media (min-width: 640px) {
-        .auth-card { border-radius: 1.75rem; margin: 1.5rem; padding: 1.5rem; }
+        .auth-card {
+          border-radius: 1.75rem; padding: 1.5rem;
+          margin: calc(1.5rem + var(--safe-top)) calc(1.5rem + var(--safe-right))
+            calc(1.5rem + var(--safe-bottom)) calc(1.5rem + var(--safe-left));
+        }
         .auth-handle { display: none; }
       }
       .auth-handle {
@@ -727,7 +810,7 @@ details.fold[open] summary::after { content: "−"; }
       .rank-empty { color: var(--dim, #a8a8a8); font-weight: 600; line-height: 1.55; margin: .75rem 0 0; }
     </style>
     </style>
-  <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon.svg"></head>
+  <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0a0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon.svg"></head>
   <body>
     <div data-generated-space-root=""></div>
     <!-- 로그인 게이트: 로그인 전에는 이 랜딩 화면만 보인다.
@@ -1217,6 +1300,71 @@ window.__loadAppBundle = function () {
     return w.length ? w[w.length - 1] : null;
   }
 
+  /* 목표 체중 달성률: 처음 기록한 체중에서 목표까지 중
+     지금 체중이 얼마나 왔는지를 %로 구한다.
+     감량이든 증량이든 방향은 시작→목표로 잡고, 0~100으로 자른다. */
+  function goalProgress() {
+    var w = S.weights || [];
+    if (!w.length) return null;
+    var start = w[0].kg, now = w[w.length - 1].kg, goal = S.goalKg || 65;
+    var total = goal - start, done = now - start;
+    var pct = total === 0
+      ? (now === goal ? 100 : 0)
+      : Math.max(0, Math.min(100, done / total * 100));
+    return {
+      start: start, now: now, goal: goal, pct: pct,
+      remaining: Math.abs(goal - now),
+      changed: Math.abs(done),
+      /* 목표 쪽으로 움직인 양 (반대로 움직였으면 음수) */
+      toward: total === 0 ? 0 : done * (total > 0 ? 1 : -1),
+      reached: pct >= 100
+    };
+  }
+  function pctLabel(pct) {
+    var v = Math.round(pct * 10) / 10;
+    return (v % 1 === 0 ? String(Math.round(v)) : v.toFixed(1)) + "%";
+  }
+  function goalVizHTML() {
+    var g = goalProgress();
+    if (!g) return "";
+    var C = 2 * Math.PI * 34; /* 링 둘레 (r=34) */
+    var offset = (C * (1 - g.pct / 100)).toFixed(1);
+    var head = g.reached
+      ? "<b>목표 달성!</b> 지금 " + g.now.toFixed(1) + "kg예요"
+      : "목표까지 <b>" + g.remaining.toFixed(1) + "kg</b> 남았어요";
+    var sub = g.toward > 0
+      ? "지금까지 " + g.changed.toFixed(1) + "kg " +
+        (g.goal < g.start ? "줄였어요" : "늘렸어요")
+      : g.toward < 0
+        ? "시작보다 " + g.changed.toFixed(1) + "kg " +
+          (g.goal < g.start ? "늘었어요" : "줄었어요")
+        : "시작 체중에서 출발해요";
+    return '<div class="goal-viz">' +
+      '<div class="goal-ring" role="progressbar" aria-valuenow="' +
+      Math.round(g.pct) + '" aria-valuemin="0" aria-valuemax="100" ' +
+      'aria-label="목표 체중 달성률 ' + pctLabel(g.pct) + '">' +
+      '<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">' +
+      '<circle class="goal-ring-track" cx="42" cy="42" r="34"/>' +
+      '<circle class="goal-ring-fill" cx="42" cy="42" r="34" ' +
+      'stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + offset + '"/>' +
+      "</svg>" +
+      '<span class="goal-ring-pct">' + pctLabel(g.pct) + "</span></div>" +
+      '<div class="goal-viz-main">' +
+      '<p class="goal-viz-head">' + head + "</p>" +
+      '<p class="goal-viz-sub">' + sub + "</p>" +
+      '<div class="goal-bar" aria-hidden="true">' +
+      '<span class="goal-bar-fill" style="width:' + g.pct.toFixed(1) + '%"></span>' +
+      [25, 50, 75].map(function (t) {
+        return '<span class="goal-bar-tick" style="left:' + t + '%"></span>';
+      }).join("") +
+      "</div>" +
+      '<div class="goal-bar-labels">' +
+      "<span>시작 " + g.start.toFixed(1) + "kg</span>" +
+      '<span class="goal-bar-now">지금 ' + g.now.toFixed(1) + "kg</span>" +
+      "<span>목표 " + g.goal.toFixed(1) + "kg</span>" +
+      "</div></div></div>";
+  }
+
   /* 그날 상태: 본운동 완료 / 전부 완료 / 일부라도 했는지 */
   function dayStatus(dateStr) {
     var kind = kindFor(dateStr);
@@ -1426,9 +1574,8 @@ window.__loadAppBundle = function () {
       '<span class="weight-unit">kg</span></span>' +
       '<button type="submit" class="btn btn-primary">저장</button></form>' +
       (latest
-        ? '<p class="dim small" style="margin:.75rem 0 0">최근 ' + latest.kg.toFixed(1) +
-          "kg · 목표 " + (S.goalKg || 65).toFixed(1) + "kg</p>"
-        : '<p class="dim small" style="margin:.75rem 0 0">체중을 넣으면 기록 탭에 그래프가 쌓여요.</p>') +
+        ? goalVizHTML()
+        : '<p class="dim small" style="margin:.75rem 0 0">체중을 넣으면 목표까지 몇 % 왔는지 보여요.</p>') +
       "</section>";
     return html;
   }
@@ -1471,7 +1618,7 @@ window.__loadAppBundle = function () {
   function weightGraphHTML() {
     var weights = (S.weights || []).slice(-60);
     if (weights.length < 2) {
-      return '<p class="dim small" style="margin:0">체중을 두 번 이상 기록하면 그래프가 보여요.</p>';
+      return '<p class="dim small" style="margin:.75rem 0 0">체중을 두 번 이상 기록하면 그래프가 보여요.</p>';
     }
     var goal = S.goalKg || 65;
     var values = weights.map(function (w) { return w.kg; }).concat([goal]);
@@ -1491,8 +1638,8 @@ window.__loadAppBundle = function () {
       'stroke-linejoin="round" stroke-linecap="round"/>' +
       '<circle cx="' + x(weights.length - 1) + '" cy="' + y(last.kg) + '" r="7" fill="#00e676"/>' +
       "</svg>" +
-      '<p class="dim small" style="margin:.5rem 0 0">최근 <b style="color:var(--text)">' +
-      last.kg.toFixed(1) + "kg</b> · 목표 " + goal.toFixed(1) + "kg (점선)</p>";
+      '<p class="dim small" style="margin:.5rem 0 0">점선은 목표 ' +
+      goal.toFixed(1) + "kg이에요.</p>";
   }
 
   function recordHTML(score) {
@@ -1513,7 +1660,7 @@ window.__loadAppBundle = function () {
         " 날이에요. 그날이 되면 체크할 수 있어요.</p></section>";
     }
     var weights = (S.weights || []).slice().reverse().slice(0, 10);
-    html += '<section class="card"><h2>체중 기록</h2>' + weightGraphHTML();
+    html += '<section class="card"><h2>체중 기록</h2>' + goalVizHTML() + weightGraphHTML();
     if (weights.length) {
       html += '<ul class="weight-list">' + weights.map(function (w) {
         return "<li><span class=\"w-date\">" + w.date + "</span><span>" + w.kg.toFixed(1) +
@@ -1535,7 +1682,12 @@ window.__loadAppBundle = function () {
       '<div class="progress" role="progressbar" aria-valuenow="' + score.progressPct +
       '" aria-valuemin="0" aria-valuemax="100" aria-label="다음 승급까지 진행률">' +
       '<span style="width:' + score.progressPct + '%"></span></div>' +
-      '<p class="dim small" style="margin:.75rem 0 0">연속 ' + score.streak + "일 완료 중</p></section>" +
+      '<p class="dim small" style="margin:.75rem 0 0">' +
+      (score.pointsToNext != null
+        ? esc(score.nextLabel) + '까지 <span class="progress-pct">' +
+          score.progressPct + "%</span> 왔어요 · "
+        : "") +
+      "연속 " + score.streak + "일 완료 중</p></section>" +
       '<details class="fold"><summary>점수 규칙</summary><div class="fold-body">' +
       '<ul class="rules">' +
       "<li>본운동 완료 +12 · 휴식 완료 +5</li>" +
@@ -3701,6 +3853,68 @@ window.__loadAppBundle = function () {
         renderAccountCard();
       }
     })();
+    </script>
+    <script>
+      /* 노치·홈 인디케이터·키보드 상태.
+         safe-area 여백은 CSS 변수(--safe-*)가 맡고, 여기서는
+         visualViewport로 키보드 높이(--kb)와 보이는 화면 높이(--vvh)를
+         재서 넣어 준다. 키보드가 올라오면 body.kb-open이 붙어
+         하단 탭이 비켜나고 시트 아래 여백에서 홈 인디케이터 몫이 빠진다. */
+      (function () {
+        var rootEl = document.documentElement;
+        var vv = window.visualViewport;
+        var maxVvh = 0, lastWidth = window.innerWidth;
+        function isEditable(el) {
+          return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" ||
+            el.tagName === "SELECT" || el.isContentEditable);
+        }
+        function update() {
+          var height = vv ? vv.height : window.innerHeight;
+          if (window.innerWidth !== lastWidth) {
+            /* 가로/세로 전환: 기준 높이를 다시 잰다 */
+            lastWidth = window.innerWidth;
+            maxVvh = 0;
+          }
+          if (!isEditable(document.activeElement)) {
+            maxVvh = Math.max(maxVvh, height);
+          }
+          var kb = vv
+            ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+            : 0;
+          /* Android처럼 화면 자체가 줄어드는 경우까지 잡는다 */
+          var shrunk = maxVvh - height > 120;
+          var open = kb > 80 || (shrunk && isEditable(document.activeElement));
+          rootEl.style.setProperty("--vvh", height + "px");
+          rootEl.style.setProperty("--kb", Math.round(kb) + "px");
+          document.body.classList.toggle("kb-open", open);
+        }
+        if (vv) {
+          vv.addEventListener("resize", update);
+          vv.addEventListener("scroll", update);
+        }
+        window.addEventListener("resize", update);
+        window.addEventListener("orientationchange", function () {
+          setTimeout(update, 250);
+        });
+        document.addEventListener("focusin", function (event) {
+          if (!isEditable(event.target)) return;
+          setTimeout(update, 60);
+          /* 키보드에 가려진 입력칸은 보이는 영역 가운데로 끌어온다 */
+          setTimeout(function () {
+            var el = event.target;
+            if (document.activeElement !== el) return;
+            var rect = el.getBoundingClientRect();
+            var viewH = vv ? vv.height : window.innerHeight;
+            if (rect.top < 8 || rect.bottom > viewH - 8) {
+              el.scrollIntoView({ block: "center", behavior: "smooth" });
+            }
+          }, 350);
+        });
+        document.addEventListener("focusout", function () {
+          setTimeout(update, 60);
+        });
+        update();
+      })();
     </script>
   </body>
 </html>
