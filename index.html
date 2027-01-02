@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="dark" />
     <title>운동 루틴</title>
-    <!-- build: 2027-01-02-notch-goal -->
+    <!-- build: 2027-01-02-auto-update -->
+    <!-- 배포할 때 app-build 값과 sw.js 의 VERSION 을 같은 값으로 같이 올린다.
+         홈 화면 앱이 이 값을 보고 새 버전을 알아채서 한 번만 자동 새로고침한다. -->
+    <meta name="app-build" content="2027-01-02-auto-update" />
     <meta name="description" content="오늘 운동 체크·타이머·체중·캘린더·티어" />
     <!-- PWA: installable, standalone, dark splash.
          배포는 이 index.html 파일 하나로만 올라가므로 manifest·아이콘·
@@ -3914,6 +3917,132 @@ window.__loadAppBundle = function () {
           setTimeout(update, 60);
         });
         update();
+      })();
+    </script>
+    <script>
+      /* 자동 업데이트: 홈 화면 앱이 옛 캐시에 갇히지 않게 한다.
+         - 앱을 열 때와 포그라운드로 돌아올 때(visibilitychange·pageshow·focus)
+           서비스워커 업데이트와 HTML 의 app-build 값을 확인한다.
+         - 새 서비스워커는 skipWaiting/clients.claim 으로 즉시 활성화되고
+           옛 캐시는 activate 때 지워진다. HTML 은 서비스워커가 network-first 로 받는다.
+         - 새 build 가 보이면 한 번만 자동 새로고침한다. sessionStorage 에
+           새로고침한 build 를 남겨서 무한 루프를 막는다.
+         - 미리보기 iframe 안에서는 동작하지 않는다(배포된 앱에서만). */
+      (function () {
+        if (window.self !== window.top) return;
+        if (!/^https?:$/.test(window.location.protocol)) return;
+        var meta = document.querySelector('meta[name="app-build"]');
+        var CURRENT = meta ? meta.getAttribute("content") : "";
+        if (!CURRENT) return;
+        var reloading = false;
+        var lastCheck = 0;
+        var registration = null;
+
+        /* 업데이트 새로고침 때 붙인 __u 파라미터만 정리한다(다른 쿼리는 보존) */
+        try {
+          var url = new URL(window.location.href);
+          if (url.searchParams.has("__u")) {
+            url.searchParams.delete("__u");
+            window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+          }
+        } catch (e) {}
+
+        function reloadOnce(build) {
+          if (reloading || !build || build === CURRENT) return;
+          try {
+            if (window.sessionStorage.getItem("undong-reloaded-for") === build) return;
+            window.sessionStorage.setItem("undong-reloaded-for", build);
+          } catch (e) {}
+          reloading = true;
+          window.location.replace(
+            window.location.pathname + "?__u=" + encodeURIComponent(build) + window.location.hash
+          );
+        }
+
+        function parseBuild(text) {
+          var m = /name="app-build"\s+content="([^"]+)"/.exec(text);
+          return m ? m[1] : "";
+        }
+
+        /* HTML 앞부분만 읽어서 build 값을 확인한다. 마커는 head 맨 위에
+           있어서 첫 조각에서 찾고 바로 취소하므로 전체를 받지 않는다. */
+        function checkHtmlVersion() {
+          var checkUrl = window.location.pathname + "?__check=" + Date.now();
+          return fetch(checkUrl, { cache: "no-store", credentials: "same-origin" })
+            .then(function (res) {
+              if (!res.ok) return "";
+              if (!res.body || !res.body.getReader) return res.text().then(parseBuild);
+              var reader = res.body.getReader();
+              var decoder = new TextDecoder();
+              var text = "";
+              function step() {
+                return reader.read().then(function (chunk) {
+                  if (chunk.done) return parseBuild(text);
+                  text += decoder.decode(chunk.value, { stream: true });
+                  var build = parseBuild(text);
+                  if (build || text.length > 65536) {
+                    try { reader.cancel(); } catch (e) {}
+                    return build;
+                  }
+                  return step();
+                });
+              }
+              return step();
+            })
+            .then(function (build) { if (build) reloadOnce(build); })
+            .catch(function () {});
+        }
+
+        function checkForUpdate(force) {
+          if (reloading || document.visibilityState === "hidden") return;
+          if (navigator.onLine === false) return;
+          var now = Date.now();
+          if (!force && now - lastCheck < 10000) return;
+          lastCheck = now;
+          if (registration) {
+            try {
+              var p = registration.update();
+              if (p && p.catch) p.catch(function () {});
+            } catch (e) {}
+          }
+          checkHtmlVersion();
+        }
+
+        if ("serviceWorker" in navigator) {
+          var hadController = !!navigator.serviceWorker.controller;
+          navigator.serviceWorker.addEventListener("controllerchange", function () {
+            /* 첫 설치 때는 새로고침하지 않는다. 새 워커가 기존 워커를
+               교체했을 때만 새 HTML 인지 확인하고 필요하면 한 번 새로고침. */
+            if (!hadController) { hadController = true; return; }
+            checkForUpdate(true);
+          });
+          navigator.serviceWorker
+            .register("sw.js", { updateViaCache: "none" })
+            .then(function (reg) {
+              registration = reg;
+              reg.addEventListener("updatefound", function () {
+                var worker = reg.installing;
+                if (!worker) return;
+                worker.addEventListener("statechange", function () {
+                  if (worker.state === "installed" && navigator.serviceWorker.controller) {
+                    try { worker.postMessage({ type: "SKIP_WAITING" }); } catch (e) {}
+                    checkForUpdate(true);
+                  }
+                });
+              });
+              checkForUpdate(true);
+            })
+            .catch(function () { checkForUpdate(true); });
+        } else {
+          checkForUpdate(true);
+        }
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") checkForUpdate(false);
+        });
+        window.addEventListener("pageshow", function () { checkForUpdate(false); });
+        window.addEventListener("focus", function () { checkForUpdate(false); });
+        window.addEventListener("online", function () { checkForUpdate(false); });
       })();
     </script>
   </body>
